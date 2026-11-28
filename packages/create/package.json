@@ -1,6 +1,6 @@
 {
   "name": "@idomatic/create",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Interactive setup CLI for idomatic — run `npm init @idomatic` to scaffold config in an existing project.",
   "type": "module",
   "repository": {

@@ -9,8 +9,8 @@ Idomatic is a CLI tool that automatically injects `id` (or `data-testid`) attrib
 ```
 packages/
   core/         — Main CLI, entry point is bin/index.js
-  parser-js/    — JSX/TSX parser using recast + Babel
-  parser-html/  — HTML/Vue/Angular/Svelte/Astro/Handlebars parser using magic-string
+  parser-js/    — JSX/TSX, Lit and Angular inline templates, using recast + Babel
+  parser-html/  — markup templates (HTML, Vue, Svelte, Blade, Twig, ERB, Razor, Pug, MDX, ...) using magic-string
   create/       — Interactive setup CLI (npm init @idomatic)
 local-test/     — Manual test files (jsx, tsx, html, vue, ng.html)
 docs/           — DEVELOPMENT-ROADMAP.md, TESTING-PLAN.md, CONTRIBUTING.md
@@ -54,7 +54,8 @@ website/        — Next.js 15 + Nextra docs site
 ## What to Avoid
 
 - Do not touch the `website/` directory unless explicitly asked — it is a separate concern
-- Do not add Angular inline-template (`.ts`) support yet; Svelte, Astro and Handlebars go through `parser-html`
+- New markup formats are an entry in `packages/parser-html/formats.js` plus a test file; embedded code is masked (see `utils/mask.js`)
+- `packages/parser-js/markup/` is a copy of `parser-html/utils/`; edit parser-html and copy it over (a test checks they match)
 - Do not use UUIDs as the default ID format — the goal is semantic, human-readable IDs
 - Do not publish packages without bumping the version in `package.json`
 
