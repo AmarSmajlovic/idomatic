@@ -13,6 +13,8 @@ const parserMap = {
   ".astro": "@idomatic/parser-html",
   ".hbs": "@idomatic/parser-html",
   ".handlebars": "@idomatic/parser-html",
+  ".php": "@idomatic/parser-html",
+  ".phtml": "@idomatic/parser-html",
 };
 
 export async function processFile(filePath, config, dry = false) {

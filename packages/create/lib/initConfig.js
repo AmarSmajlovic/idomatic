@@ -16,6 +16,7 @@ async function initConfig() {
         { title: "Svelte", value: "svelte" },
         { title: "Astro", value: "astro" },
         { title: "Handlebars / Ember", value: "handlebars" },
+        { title: "Laravel Blade", value: "blade" },
       ],
     },
   ]);

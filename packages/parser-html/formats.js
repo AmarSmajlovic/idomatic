@@ -1,10 +1,21 @@
 import { TEMPLATE_REGEX } from "./consts/index.js";
 import { processTemplate } from "./utils/index.js";
-import { maskPattern } from "./utils/mask.js";
+import { maskPattern, maskBalanced, composeMasks } from "./utils/mask.js";
 
 /** Handlebars comments: `{{!-- ... --}}` and `{{! ... }}`. */
 const maskHandlebarsComments = (c) =>
   maskPattern(maskPattern(c, /\{\{!--[\s\S]*?--\}\}/g), /\{\{![\s\S]*?\}\}/g);
+
+/** PHP blocks: `<?php ... ?>`, `<?= ... ?>`, and an unclosed one at the end. */
+const maskPhp = (c) => maskPattern(c, /<\?(?:php|=)?[\s\S]*?(?:\?>|$(?![\s\S]))/g);
+
+/** Blade: comments, `@php ... @endphp`, inline `@php(...)`, and raw PHP. */
+const maskBlade = composeMasks(
+  (c) => maskPattern(c, /\{\{--[\s\S]*?--\}\}/g),
+  (c) => maskPattern(c, /@php\b(?!\s*\()[\s\S]*?@endphp\b/g),
+  (c) => maskBalanced(c, /@php\s*/, "(", ")"),
+  maskPhp
+);
 
 /** Runs `process` on the part after a leading `---` fence (Astro, MDX). */
 function afterFrontmatter(content, process) {
@@ -18,6 +29,22 @@ function afterFrontmatter(content, process) {
  * matching entry wins, so more specific suffixes (`.blade.php`) come first.
  */
 export const formats = [
+  {
+    name: "blade",
+    test: (file) => file.endsWith(".blade.php"),
+    process: (content, config) =>
+      processTemplate(content, config, {
+        mask: maskBlade,
+        // <x-slot> and <x-slot:name> only pass content into a component.
+        skipTag: (tag) => tag === "x-slot" || tag.startsWith("x-slot:"),
+      }),
+  },
+  {
+    name: "php",
+    test: (file) => file.endsWith(".php") || file.endsWith(".phtml"),
+    process: (content, config) =>
+      processTemplate(content, config, { mask: maskPhp }),
+  },
   {
     name: "vue",
     test: (file) => file.endsWith(".vue"),

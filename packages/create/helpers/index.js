@@ -44,6 +44,12 @@ const defaultConfigs = {
     excludeTags: ["html", "head", "script"],
     includeExtensions: ["astro"],
   },
+  blade: {
+    ...base,
+    excludeTags: ["html", "head", "script"],
+    includeExtensions: ["blade.php"],
+    excludeFiles: ["node_modules", "public", "vendor", "storage"],
+  },
   handlebars: {
     ...base,
     excludeTags: ["html", "head", "script"],
