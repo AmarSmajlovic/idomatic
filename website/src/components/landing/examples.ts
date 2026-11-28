@@ -179,7 +179,6 @@ export const examples: Example[] = [
     "test": "app.buttons[\"button-log-in\"].tap()",
     "group": "Native apps",
     "label": "SwiftUI",
-    "also": "iOS, iPadOS, macOS, watchOS",
     "files": [
       ".swift"
     ],

@@ -152,7 +152,7 @@ export class SearchComponent {}`,
   // ---------- Native apps ----------
   {
     key: "swiftui", tool: "XCUITest", test: "app.buttons[\"button-log-in\"].tap()", group: "Native apps", label: "SwiftUI",
-    also: "iOS, iPadOS, macOS, watchOS", files: [".swift"], preset: "SwiftUI (iOS / macOS)", attr: "accessibilityIdentifier",
+    files: [".swift"], preset: "SwiftUI (iOS / macOS)", attr: "accessibilityIdentifier",
     note: "Controls get .accessibilityIdentifier at the end of their modifier chain. Containers like VStack are skipped: SwiftUI would pass their identifier to every child.",
     file: "LoginView.swift", parser: "swift",
     before: `struct LoginView: View {
