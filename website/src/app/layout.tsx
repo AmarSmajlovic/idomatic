@@ -9,7 +9,7 @@ import { Analytics } from "@vercel/analytics/next";
 
 export const metadata: Metadata = {
   description:
-    "A CLI that writes stable, readable id attributes into React, SolidJS, Vue, Angular, Svelte, Astro, Handlebars and HTML, named from the labels already in your markup.",
+    "A CLI that writes stable, readable id attributes into React, Vue, Angular, Svelte, Astro, Lit, Blade, Twig, Django, Rails, Razor, Pug, MDX and HTML, named from the labels already in your markup.",
   metadataBase: new URL("https://idomatic.dev"),
   keywords: [
     "idomatic",
@@ -24,6 +24,17 @@ export const metadata: Metadata = {
     "Astro",
     "SolidJS",
     "Handlebars",
+    "Blade",
+    "Twig",
+    "Django",
+    "Jinja",
+    "ERB",
+    "Razor",
+    "Blazor",
+    "Pug",
+    "MDX",
+    "Lit",
+    "React Native",
     "ID Injection",
     "Testing",
     "QA",
@@ -57,7 +68,7 @@ export const metadata: Metadata = {
 
 const banner = (
   <Banner dismissible={false}>
-    idomatic 1.4 adds Svelte, Astro, Handlebars and SolidJS.{" "}
+    idomatic 1.5 adds Blade, Twig, Django, Rails, Razor, Pug, MDX, Lit and more.{" "}
     <a href="/changelog" style={{ textDecoration: "underline" }}>
       See what changed
     </a>

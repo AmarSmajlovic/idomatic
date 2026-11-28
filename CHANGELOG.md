@@ -2,6 +2,34 @@
 
 All notable changes to idomatic. This project follows [semantic versioning](https://semver.org).
 
+## 1.5.0 — 2026-11-28
+
+Server templates, Lit, Angular inline templates, MDX, Pug and React Native.
+
+**Packages:** `@idomatic/core@1.5.0` · `@idomatic/create@1.4.0` · `@idomatic/parser-js@1.3.0` · `@idomatic/parser-html@1.3.0`
+
+### Added
+
+- **Laravel Blade** (`.blade.php`) and plain **PHP** (`.php`, `.phtml`): `{{-- --}}`, `@php` blocks and `<?php ?>` are left alone; `<x-slot>` is skipped.
+- **Twig** (`.twig`): `{# #}` comments are skipped.
+- **Django, Jinja and Nunjucks** (`.jinja`, `.jinja2`, `.j2`, `.njk`, and `.html` files that use `{% %}`).
+- **Rails ERB and EJS** (`.erb`, `.ejs`): everything between `<%` and `%>` is left alone.
+- **ASP.NET Razor and Blazor** (`.cshtml`, `.razor`): C# blocks, conditions and directives such as `@model List<Product>` are left alone. Blazor components that would reject an unknown parameter are skipped.
+- **Ember template tags** (`.gjs`, `.gts`): `<template>` blocks, with one set of ids per file.
+- **MDX** (`.mdx`): JSX is tagged; code blocks, inline code, imports and links are not.
+- **Pug** (`.pug`): ids are added as Pug attributes; `#id` shorthand counts as an existing id.
+- **Lit**: `` html`...` `` and `` svg`...` `` templates in `.js`/`.ts`, nested ones included.
+- **Angular inline templates**: the `template` of `@Component` in `.component.ts` files.
+- **React Native**: a setup preset that writes `testID`; `accessibilityLabel` counts as a label.
+- `npm init @idomatic` has presets for all of the above. The Angular preset installs both parsers.
+
+### Fixed
+
+- `<Fragment>` and `<React.Fragment>` no longer get an id. React warns about any prop on a Fragment other than `key`.
+- `npm init @idomatic` crashed in pnpm projects: pnpm was detected but had no install command. It now uses `pnpm add -D`, and `bun.lock` is detected as Bun.
+- An attribute value that is an expression (`title="@item.Name"`, `"${label}"`) is no longer used to build an id name.
+- The docs claimed `idomatic scan --dry` exits with a non-zero code when files would change. It doesn't; the CI example now uses `--write` followed by `git diff --exit-code`.
+
 ## 1.4.0 — 2026-11-28
 
 Svelte, Astro, Handlebars and SolidJS support, which the site listed as "coming soon".

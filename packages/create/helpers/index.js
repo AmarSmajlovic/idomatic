@@ -29,6 +29,25 @@ const defaultConfigs = {
     excludeTags: ["html", "head", "script", ...SOLID_CONTROL_FLOW],
     includeExtensions: ["jsx", "tsx"],
   },
+  "react-native": {
+    ...base,
+    // React Native components take testID, not id.
+    attributeName: "testID",
+    excludeTags: [],
+    includeExtensions: ["js", "jsx", "ts", "tsx"],
+    excludeFiles: ["node_modules", "ios", "android", ".expo"],
+  },
+  lit: {
+    ...base,
+    excludeTags: ["html", "head", "script", "slot"],
+    includeExtensions: ["js", "ts"],
+  },
+  angular: {
+    ...base,
+    excludeTags: ["html", "head", "script", "ng-container", "ng-template", "ng-content"],
+    // External templates, plus inline `template:` in component files.
+    includeExtensions: ["html", "component.ts"],
+  },
   html: {
     ...base,
     excludeTags: ["html", "head", "script"],
@@ -44,16 +63,66 @@ const defaultConfigs = {
     excludeTags: ["html", "head", "script"],
     includeExtensions: ["astro"],
   },
+  blade: {
+    ...base,
+    excludeTags: ["html", "head", "script"],
+    includeExtensions: ["blade.php"],
+    excludeFiles: ["node_modules", "public", "vendor", "storage"],
+  },
+  twig: {
+    ...base,
+    excludeTags: ["html", "head", "script"],
+    includeExtensions: ["twig"],
+    excludeFiles: ["node_modules", "public", "vendor", "var"],
+  },
+  jinja: {
+    ...base,
+    excludeTags: ["html", "head", "script"],
+    includeExtensions: ["html", "jinja", "jinja2", "j2", "njk"],
+    excludeFiles: ["node_modules", "static", "venv", ".venv"],
+  },
+  erb: {
+    ...base,
+    excludeTags: ["html", "head", "script"],
+    includeExtensions: ["erb"],
+    excludeFiles: ["node_modules", "public", "vendor", "tmp"],
+  },
+  ejs: {
+    ...base,
+    excludeTags: ["html", "head", "script"],
+    includeExtensions: ["ejs"],
+  },
+  razor: {
+    ...base,
+    excludeTags: ["html", "head", "script"],
+    includeExtensions: ["cshtml", "razor"],
+    excludeFiles: ["node_modules", "bin", "obj", "wwwroot"],
+  },
+  mdx: {
+    ...base,
+    excludeTags: ["html", "head", "script"],
+    includeExtensions: ["mdx"],
+  },
+  pug: {
+    ...base,
+    excludeTags: ["html", "head", "script"],
+    includeExtensions: ["pug"],
+  },
   handlebars: {
     ...base,
     excludeTags: ["html", "head", "script"],
-    includeExtensions: ["hbs", "handlebars"],
+    includeExtensions: ["hbs", "handlebars", "gjs", "gts"],
   },
 };
 
-export const parserFor = (framework) =>
-  framework === "js" || framework === "solid"
-    ? "@idomatic/parser-js"
-    : "@idomatic/parser-html";
+const JS_FRAMEWORKS = new Set(["js", "solid", "lit", "react-native"]);
+
+/** The parser package(s) a framework needs. */
+export const parsersFor = (framework) =>
+  framework === "angular"
+    ? ["@idomatic/parser-html", "@idomatic/parser-js"]
+    : JS_FRAMEWORKS.has(framework)
+      ? ["@idomatic/parser-js"]
+      : ["@idomatic/parser-html"];
 
 export default defaultConfigs;

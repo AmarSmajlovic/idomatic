@@ -13,6 +13,22 @@ const parserMap = {
   ".astro": "@idomatic/parser-html",
   ".hbs": "@idomatic/parser-html",
   ".handlebars": "@idomatic/parser-html",
+  ".php": "@idomatic/parser-html",
+  ".phtml": "@idomatic/parser-html",
+  ".twig": "@idomatic/parser-html",
+  ".jinja": "@idomatic/parser-html",
+  ".jinja2": "@idomatic/parser-html",
+  ".j2": "@idomatic/parser-html",
+  ".njk": "@idomatic/parser-html",
+  ".erb": "@idomatic/parser-html",
+  ".ejs": "@idomatic/parser-html",
+  ".cshtml": "@idomatic/parser-html",
+  ".razor": "@idomatic/parser-html",
+  ".gjs": "@idomatic/parser-html",
+  ".gts": "@idomatic/parser-html",
+  ".mdx": "@idomatic/parser-html",
+  ".pug": "@idomatic/parser-html",
+  ".jade": "@idomatic/parser-html",
 };
 
 export async function processFile(filePath, config, dry = false) {
