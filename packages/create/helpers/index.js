@@ -79,6 +79,11 @@ const defaultConfigs = {
     includeExtensions: ["cshtml", "razor"],
     excludeFiles: ["node_modules", "bin", "obj", "wwwroot"],
   },
+  mdx: {
+    ...base,
+    excludeTags: ["html", "head", "script"],
+    includeExtensions: ["mdx"],
+  },
   handlebars: {
     ...base,
     excludeTags: ["html", "head", "script"],

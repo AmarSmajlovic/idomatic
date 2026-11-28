@@ -47,6 +47,19 @@ const RAZOR_NON_RENDERING = new Set([
   "text", "partial", "environment", "cache", "distributed-cache", "component",
 ]);
 
+/**
+ * MDX: code and links that only look like tags. Fenced code blocks, inline
+ * code, ESM import/export blocks, JSX comments (slash-star inside braces)
+ * and `<https://...>` autolinks.
+ */
+const maskMdx = composeMasks(
+  (c) => maskPattern(c, /^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*\1[ \t]*$/gm),
+  (c) => maskPattern(c, /(`+)[^`\n][\s\S]*?\1/g),
+  (c) => maskPattern(c, /^(?:import|export)\b[\s\S]*?(?=\n[ \t]*\n|(?![\s\S]))/gm),
+  (c) => maskPattern(c, /\{\/\*[\s\S]*?\*\/\}/g),
+  (c) => maskPattern(c, /<(?:https?|mailto|ftp):[^\s>]*>/g)
+);
+
 /** Runs `process` on the part after a leading `---` fence (Astro, MDX). */
 function afterFrontmatter(content, process) {
   const fence = /^\s*---\r?\n[\s\S]*?\r?\n---/.exec(content);
@@ -125,6 +138,14 @@ export const formats = [
           })}</template>`
       );
     },
+  },
+  {
+    name: "mdx",
+    test: (file) => file.endsWith(".mdx"),
+    process: (content, config) =>
+      afterFrontmatter(content, (c) =>
+        processTemplate(c, config, { mask: maskMdx })
+      ),
   },
   {
     name: "vue",
