@@ -15,7 +15,7 @@ const SOLID = ["For", "Index", "Show", "Switch", "Match", "Suspense", "ErrorBoun
 const entries = [
   // ---------- Component frameworks ----------
   {
-    key: "react", group: "Component frameworks", label: "React",
+    key: "react", tool: "Playwright", test: "await page.locator(\"#button-submit-login\").click();", group: "Component frameworks", label: "React",
     also: "Preact, Next.js, Remix", files: [".jsx", ".tsx", ".js", ".ts"], preset: "React (JS/TSX)",
     note: "JSX goes through a real AST parser. Text content counts as a label. Fragments are skipped.",
     file: "LoginForm.tsx", parser: "js",
@@ -30,7 +30,7 @@ const entries = [
 }`,
   },
   {
-    key: "react-native", group: "Component frameworks", label: "React Native",
+    key: "react-native", tool: "Detox", test: "await element(by.id(\"pressable-log-in\")).tap();", group: "Component frameworks", label: "React Native",
     files: [".jsx", ".tsx"], preset: "React Native", attr: "testID",
     note: "Writes testID instead of id. accessibilityLabel counts as a label.",
     file: "Login.tsx", parser: "js",
@@ -46,7 +46,7 @@ const entries = [
 }`,
   },
   {
-    key: "solid", group: "Component frameworks", label: "SolidJS",
+    key: "solid", tool: "Playwright", test: "await expect(page.locator(\"#p-nothing-to-do\")).toBeVisible();", group: "Component frameworks", label: "SolidJS",
     files: [".jsx", ".tsx"], preset: "SolidJS", exclude: SOLID,
     note: "Same parser as React. <For>, <Show> and the other control-flow components render no element, so they are skipped.",
     file: "Todos.tsx", parser: "js",
@@ -62,7 +62,7 @@ const entries = [
 }`,
   },
   {
-    key: "vue", group: "Component frameworks", label: "Vue",
+    key: "vue", tool: "Playwright", test: "await page.locator(\"#button-run-search\").click();", group: "Component frameworks", label: "Vue",
     files: [".vue"], preset: "HTML / Vue",
     note: "Only the <template> block is touched. A bound :id counts as an existing id.",
     file: "SearchBar.vue",
@@ -74,7 +74,7 @@ const entries = [
 </template>`,
   },
   {
-    key: "svelte", group: "Component frameworks", label: "Svelte",
+    key: "svelte", tool: "Playwright", test: "await page.locator(\"#button-increment\").click();", group: "Component frameworks", label: "Svelte",
     files: [".svelte"], preset: "Svelte",
     note: "Markup only. <script>, <style>, <svelte:head> and <slot> are left alone.",
     file: "Counter.svelte",
@@ -87,7 +87,7 @@ const entries = [
 </button>`,
   },
   {
-    key: "astro", group: "Component frameworks", label: "Astro",
+    key: "astro", tool: "Playwright", test: "await page.locator(\"#nav-main a\").first().click();", group: "Component frameworks", label: "Astro",
     files: [".astro"], preset: "Astro",
     note: "The --- frontmatter is left alone. <Fragment> and <slot> are skipped.",
     file: "Nav.astro",
@@ -99,7 +99,7 @@ const links = ["docs", "blog"];
 </nav>`,
   },
   {
-    key: "angular", group: "Component frameworks", label: "Angular",
+    key: "angular", tool: "Playwright", test: "await page.locator(\"#input-query\").fill(\"shoes\");", group: "Component frameworks", label: "Angular",
     files: [".html", ".component.ts"], preset: "Angular",
     note: "External templateUrl files and inline template: strings in @Component. Control flow (@if, @for) is left alone.",
     file: "search.component.ts", parser: "js",
@@ -117,7 +117,7 @@ const links = ["docs", "blog"];
 export class SearchComponent {}`,
   },
   {
-    key: "lit", group: "Component frameworks", label: "Lit",
+    key: "lit", tool: "Playwright", test: "await page.locator(\"#button-add-todo\").click();", group: "Component frameworks", label: "Lit",
     also: "Web Components", files: [".js", ".ts"], preset: "Lit / Web Components",
     note: "html`` and svg`` templates, nested ones included. ${...} expressions are never touched.",
     file: "todo-list.ts", parser: "js",
@@ -133,7 +133,7 @@ export class SearchComponent {}`,
 }`,
   },
   {
-    key: "ember", group: "Component frameworks", label: "Ember",
+    key: "ember", tool: "Ember test helpers", test: "await click('[data-test=\"button-add-todo\"]');", group: "Component frameworks", label: "Ember",
     files: [".hbs", ".gjs", ".gts"], preset: "Handlebars / Ember", attr: "data-test",
     note: "Classic .hbs and <template> tags in .gjs/.gts. Works well with ember-test-selectors' data-test attributes.",
     file: "todo-list.gjs",
@@ -150,7 +150,7 @@ export class SearchComponent {}`,
   },
   // ---------- Server templates ----------
   {
-    key: "blade", group: "Server templates", label: "Laravel Blade",
+    key: "blade", tool: "Laravel Dusk", test: "$browser->type(\"#input-email\", \"a@b.co\");", group: "Server templates", label: "Laravel Blade",
     files: [".blade.php"], preset: "Laravel Blade",
     note: "@php blocks, {{-- comments --}} and raw PHP are left alone. <x-slot> is skipped.",
     file: "login.blade.php",
@@ -161,7 +161,7 @@ export class SearchComponent {}`,
 </form>`,
   },
   {
-    key: "twig", group: "Server templates", label: "Twig",
+    key: "twig", tool: "Playwright", test: "await page.locator(\"#button-load-more\").click();", group: "Server templates", label: "Twig",
     also: "Symfony, Craft CMS", files: [".twig", ".html.twig"], preset: "Twig (Symfony)",
     note: "{# comments #} are skipped; {% %} and {{ }} inside a tag are fine.",
     file: "list.html.twig",
@@ -173,7 +173,7 @@ export class SearchComponent {}`,
 <button aria-label="Load more">More</button>`,
   },
   {
-    key: "jinja", group: "Server templates", label: "Django / Jinja",
+    key: "jinja", tool: "Playwright", test: "await page.locator(\"#input-username\").fill(\"amar\");", group: "Server templates", label: "Django / Jinja",
     also: "Nunjucks, Flask", files: [".html", ".jinja", ".j2", ".njk"], preset: "Django / Jinja / Nunjucks",
     note: "{# comments #} are skipped, also in .html files that use {% %} tags.",
     file: "login.html",
@@ -184,7 +184,7 @@ export class SearchComponent {}`,
 </form>`,
   },
   {
-    key: "erb", group: "Server templates", label: "Rails ERB",
+    key: "erb", tool: "Capybara", test: "find(\"#button-check-out\").click", group: "Server templates", label: "Rails ERB",
     also: "EJS", files: [".erb", ".ejs"], preset: "Ruby on Rails (ERB) or EJS",
     note: "Everything between <% and %> is left alone. Markup from helpers like link_to is generated at runtime, so add those ids by hand.",
     file: "cart.html.erb",
@@ -198,7 +198,7 @@ export class SearchComponent {}`,
 </section>`,
   },
   {
-    key: "razor", group: "Server templates", label: "ASP.NET Razor",
+    key: "razor", tool: "Playwright for .NET", test: "await Page.Locator(\"#p-status\").IsVisibleAsync();", group: "Server templates", label: "ASP.NET Razor",
     also: "Blazor", files: [".cshtml", ".razor"], preset: "ASP.NET Razor / Blazor",
     note: "C# blocks, @model List<T> and other generics are left alone. In Blazor, components that would reject an unknown parameter are skipped.",
     file: "Counter.razor",
@@ -213,7 +213,7 @@ export class SearchComponent {}`,
 }`,
   },
   {
-    key: "handlebars", group: "Server templates", label: "Handlebars",
+    key: "handlebars", tool: "Playwright", test: "await page.locator(\"#a-read-more\").click();", group: "Server templates", label: "Handlebars",
     also: "Mustache", files: [".hbs", ".handlebars"], preset: "Handlebars / Ember",
     note: "Mustaches inside a tag are fine. A value like alt=\"{{title}}\" is never used to build a name.",
     file: "card.hbs",
@@ -223,7 +223,7 @@ export class SearchComponent {}`,
 </article>`,
   },
   {
-    key: "pug", group: "Server templates", label: "Pug",
+    key: "pug", tool: "Playwright", test: "await page.locator(\"#button-log-in\").click();", group: "Server templates", label: "Pug",
     files: [".pug"], preset: "Pug",
     note: "Ids are added as Pug attributes. #id shorthand counts as an existing id; comments, code and text blocks are left alone.",
     file: "login.pug",
@@ -233,7 +233,7 @@ export class SearchComponent {}`,
   //- a(href="/old") not this one`,
   },
   {
-    key: "php", group: "Server templates", label: "PHP",
+    key: "php", tool: "Playwright", test: "await page.locator(\"#nav-main a\").first().click();", group: "Server templates", label: "PHP",
     files: [".php", ".phtml"], preset: "HTML / Vue (add php to includeExtensions)",
     note: "Plain PHP templates. <?php ?> and <?= ?> blocks are left alone.",
     file: "nav.php",
@@ -245,7 +245,7 @@ export class SearchComponent {}`,
   },
   // ---------- Content ----------
   {
-    key: "mdx", group: "Content", label: "MDX",
+    key: "mdx", tool: "Playwright", test: "await expect(page.locator(\"#callout-heads-up\")).toBeVisible();", group: "Content", label: "MDX",
     files: [".mdx"], preset: "MDX",
     note: "JSX in the document is tagged; code blocks, inline code, imports and links are not.",
     file: "guide.mdx",
@@ -258,7 +258,7 @@ Use \`<button>\` for actions.
 </Callout>`,
   },
   {
-    key: "html", group: "Content", label: "HTML",
+    key: "html", tool: "Playwright", test: "await page.locator(\"#input-email\").fill(\"a@b.co\");", group: "Content", label: "HTML",
     files: [".html", ".htm"], preset: "HTML / Vue",
     note: "Plain markup. Comments and the contents of <script> and <style> are skipped.",
     file: "index.html",
@@ -279,6 +279,11 @@ for (const e of entries) {
   else await parseHTML(file, config, false);
   const after = fs.readFileSync(file, "utf-8");
   if (after === e.before) throw new Error(`No change for ${e.key}`);
+  // The test line must use an id the parser really wrote.
+  const candidates = [...e.test.matchAll(/#([\w-]+)|"([\w-]+)"/g)].map((m) => m[1] || m[2]);
+  if (!candidates.some((id) => after.includes(`="${id}"`))) {
+    throw new Error(`${e.key}: none of ${candidates.join(", ")} is an id in the output`);
+  }
   const { parser, exclude, ...rest } = e;
   out.push({ ...rest, attr: e.attr || "id", after });
 }
@@ -292,6 +297,8 @@ fs.writeFileSync(
 
 export type Example = {
   key: string;
+  tool: string;
+  test: string;
   group: "Component frameworks" | "Server templates" | "Content";
   label: string;
   also?: string;

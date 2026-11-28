@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { examples, type Example } from "./examples";
+import { Logo, brand } from "./logos";
 
 const groups: Example["group"][] = [
   "Component frameworks",
@@ -9,7 +10,7 @@ const groups: Example["group"][] = [
   "Content",
 ];
 
-// Highlight every generated attribute so the only colour in the code is what
+// Highlight every generated attribute so the only red in the code is what
 // idomatic wrote.
 function markIds(code: string, attr: string): ReactNode[] {
   const re = new RegExp(`( ${attr}=["'][^"']*["']|\\(${attr}="[^"]*"\\))`, "g");
@@ -26,94 +27,116 @@ function markIds(code: string, attr: string): ReactNode[] {
 
 export default function Frameworks() {
   const [key, setKey] = useState(examples[0].key);
+  const panel = useRef<HTMLDivElement>(null);
   const ex = examples.find((e) => e.key === key) ?? examples[0];
+  const { color, dark } = brand(ex.key);
+
+  const select = (next: string) => {
+    setKey(next);
+    // On small screens the card is below the grid; bring it into view.
+    const el = panel.current;
+    if (el && el.getBoundingClientRect().top > window.innerHeight * 0.6) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    }
+  };
 
   return (
     <div className="lp-fw">
-      <label className="lp-fw-select">
-        <span>Framework or template language</span>
-        <select value={key} onChange={(e) => setKey(e.target.value)}>
-          {groups.map((g) => (
-            <optgroup key={g} label={g}>
-              {examples
-                .filter((e) => e.group === g)
-                .map((e) => (
-                  <option key={e.key} value={e.key}>
-                    {e.label}
-                  </option>
-                ))}
-            </optgroup>
-          ))}
-        </select>
-      </label>
+      {groups.map((g) => (
+        <div key={g} className="lp-fw-group">
+          <h3>{g}</h3>
+          <ul className="lp-tiles">
+            {examples
+              .filter((e) => e.group === g)
+              .map((e) => (
+                <li key={e.key}>
+                  <button
+                    type="button"
+                    className="lp-tile"
+                    aria-pressed={e.key === key}
+                    aria-controls="fw-panel"
+                    onClick={() => select(e.key)}
+                    style={{ "--brand": brand(e.key).color } as CSSProperties}
+                    data-dark={brand(e.key).dark ? "" : undefined}
+                  >
+                    <Logo name={e.key} size={26} />
+                    <span className="lp-tile-name">{e.label}</span>
+                    <span className="lp-tile-files">{e.files.slice(0, 2).join(" ")}</span>
+                  </button>
+                </li>
+              ))}
+          </ul>
+        </div>
+      ))}
 
-      <nav className="lp-fw-list" aria-label="Frameworks and template languages">
-        {groups.map((g) => (
-          <div key={g} className="lp-fw-group">
-            <h3>{g}</h3>
-            <ul>
-              {examples
-                .filter((e) => e.group === g)
-                .map((e) => (
-                  <li key={e.key}>
-                    <button
-                      type="button"
-                      aria-current={e.key === key ? "true" : undefined}
-                      aria-controls="fw-panel"
-                      onClick={() => setKey(e.key)}
-                    >
-                      {e.label}
-                    </button>
-                  </li>
-                ))}
-            </ul>
+      <div
+        id="fw-panel"
+        ref={panel}
+        className="lp-card"
+        aria-live="polite"
+        style={{ "--brand": color } as CSSProperties}
+        data-dark={dark ? "" : undefined}
+      >
+        <div className="lp-card-head">
+          <Logo name={ex.key} size={36} />
+          <div>
+            <h3 className="lp-card-title">{ex.label}</h3>
+            {ex.also && <p className="lp-card-also">Also {ex.also}</p>}
           </div>
-        ))}
-      </nav>
+        </div>
 
-      <div id="fw-panel" className="lp-fw-panel" aria-live="polite">
-        <h3 className="lp-fw-title">
-          {ex.label}
-          {ex.also && <span className="lp-muted"> and {ex.also}</span>}
-        </h3>
-        <dl className="lp-fw-meta">
-          <dt>Files</dt>
-          <dd>
-            {ex.files.map((f) => (
-              <code key={f}>{f}</code>
-            ))}
-          </dd>
-          <dt>Setup choice</dt>
-          <dd>{ex.preset}</dd>
-          {ex.attr !== "id" && (
-            <>
-              <dt>Attribute</dt>
-              <dd>
-                <code>{ex.attr}</code>
-              </dd>
-            </>
-          )}
-        </dl>
-        <p className="lp-fw-note">{ex.note}</p>
+        <div className="lp-card-body">
+          <dl className="lp-card-facts">
+            <dt>Set up</dt>
+            <dd>
+              Run <code>npm init @idomatic</code> and choose{" "}
+              <strong>{ex.preset}</strong>.
+            </dd>
+            <dt>Scans</dt>
+            <dd className="lp-card-files">
+              {ex.files.map((f) => (
+                <code key={f}>{f}</code>
+              ))}
+            </dd>
+            {ex.attr !== "id" && (
+              <>
+                <dt>Writes</dt>
+                <dd>
+                  <code>{ex.attr}</code> instead of <code>id</code>
+                </dd>
+              </>
+            )}
+            <dt>Good to know</dt>
+            <dd>{ex.note}</dd>
+            <dt>In your tests</dt>
+            <dd>
+              <span className="lp-card-tool">{ex.tool}</span>
+              <code className="lp-card-test">{ex.test}</code>
+            </dd>
+          </dl>
 
-        <figure className="lp-code">
-          <figcaption>
-            <span>{ex.file}</span>
-            <span className="lp-muted">as written</span>
-          </figcaption>
-          <pre tabIndex={0}>
-            <code>{ex.before}</code>
-          </pre>
-        </figure>
-        <figure className="lp-code">
-          <figcaption>
-            <span>{ex.file}</span>
-            <span className="lp-muted">after idomatic scan --write</span>
-          </figcaption>
-          <pre tabIndex={0}>
-            <code>{markIds(ex.after, ex.attr)}</code>
-          </pre>
-        </figure>
+          <div className="lp-card-code">
+            <figure className="lp-code">
+              <figcaption>
+                <span>{ex.file}</span>
+                <span className="lp-muted">as written</span>
+              </figcaption>
+              <pre tabIndex={0}>
+                <code>{ex.before}</code>
+              </pre>
+            </figure>
+            <figure className="lp-code">
+              <figcaption>
+                <span>{ex.file}</span>
+                <span className="lp-muted">after idomatic scan --write</span>
+              </figcaption>
+              <pre tabIndex={0}>
+                <code>{markIds(ex.after, ex.attr)}</code>
+              </pre>
+            </figure>
+          </div>
+        </div>
       </div>
     </div>
   );

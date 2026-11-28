@@ -3,6 +3,8 @@ import { Atkinson_Hyperlegible, Red_Hat_Mono } from "next/font/google";
 import Inspector from "@/components/landing/Inspector";
 import Frameworks from "@/components/landing/Frameworks";
 import CopyCommand from "@/components/landing/CopyCommand";
+import { Logo } from "@/components/landing/logos";
+import { examples } from "@/components/landing/examples";
 import "@/components/landing/landing.css";
 
 // Atkinson Hyperlegible was drawn for low-vision readers; this is a page about
@@ -71,6 +73,18 @@ export default function Home() {
               Read the docs
             </Link>
           </div>
+          <a href="#lp-frameworks" className="lp-works">
+            <span className="lp-works-logos" aria-hidden="true">
+              {examples
+                .filter((e) => e.key !== "react-native")
+                .map((e) => (
+                  <Logo key={e.key} name={e.key} size={22} />
+                ))}
+            </span>
+            <span className="lp-works-text">
+              Works with {examples.length} frameworks and template languages
+            </span>
+          </a>
         </div>
 
         <div className="lp-wrap lp-wrap-wide" id="inspector">
