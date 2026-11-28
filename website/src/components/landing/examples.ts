@@ -3,6 +3,8 @@
 
 export type Example = {
   key: string;
+  tool: string;
+  test: string;
   group: "Component frameworks" | "Server templates" | "Content";
   label: string;
   also?: string;
@@ -18,6 +20,8 @@ export type Example = {
 export const examples: Example[] = [
   {
     "key": "react",
+    "tool": "Playwright",
+    "test": "await page.locator(\"#button-submit-login\").click();",
     "group": "Component frameworks",
     "label": "React",
     "also": "Preact, Next.js, Remix",
@@ -36,6 +40,8 @@ export const examples: Example[] = [
   },
   {
     "key": "react-native",
+    "tool": "Detox",
+    "test": "await element(by.id(\"pressable-log-in\")).tap();",
     "group": "Component frameworks",
     "label": "React Native",
     "files": [
@@ -51,6 +57,8 @@ export const examples: Example[] = [
   },
   {
     "key": "solid",
+    "tool": "Playwright",
+    "test": "await expect(page.locator(\"#p-nothing-to-do\")).toBeVisible();",
     "group": "Component frameworks",
     "label": "SolidJS",
     "files": [
@@ -66,6 +74,8 @@ export const examples: Example[] = [
   },
   {
     "key": "vue",
+    "tool": "Playwright",
+    "test": "await page.locator(\"#button-run-search\").click();",
     "group": "Component frameworks",
     "label": "Vue",
     "files": [
@@ -80,6 +90,8 @@ export const examples: Example[] = [
   },
   {
     "key": "svelte",
+    "tool": "Playwright",
+    "test": "await page.locator(\"#button-increment\").click();",
     "group": "Component frameworks",
     "label": "Svelte",
     "files": [
@@ -94,6 +106,8 @@ export const examples: Example[] = [
   },
   {
     "key": "astro",
+    "tool": "Playwright",
+    "test": "await page.locator(\"#nav-main a\").first().click();",
     "group": "Component frameworks",
     "label": "Astro",
     "files": [
@@ -108,6 +122,8 @@ export const examples: Example[] = [
   },
   {
     "key": "angular",
+    "tool": "Playwright",
+    "test": "await page.locator(\"#input-query\").fill(\"shoes\");",
     "group": "Component frameworks",
     "label": "Angular",
     "files": [
@@ -123,6 +139,8 @@ export const examples: Example[] = [
   },
   {
     "key": "lit",
+    "tool": "Playwright",
+    "test": "await page.locator(\"#button-add-todo\").click();",
     "group": "Component frameworks",
     "label": "Lit",
     "also": "Web Components",
@@ -139,6 +157,8 @@ export const examples: Example[] = [
   },
   {
     "key": "ember",
+    "tool": "Ember test helpers",
+    "test": "await click('[data-test=\"button-add-todo\"]');",
     "group": "Component frameworks",
     "label": "Ember",
     "files": [
@@ -155,6 +175,8 @@ export const examples: Example[] = [
   },
   {
     "key": "blade",
+    "tool": "Laravel Dusk",
+    "test": "$browser->type(\"#input-email\", \"a@b.co\");",
     "group": "Server templates",
     "label": "Laravel Blade",
     "files": [
@@ -169,6 +191,8 @@ export const examples: Example[] = [
   },
   {
     "key": "twig",
+    "tool": "Playwright",
+    "test": "await page.locator(\"#button-load-more\").click();",
     "group": "Server templates",
     "label": "Twig",
     "also": "Symfony, Craft CMS",
@@ -185,6 +209,8 @@ export const examples: Example[] = [
   },
   {
     "key": "jinja",
+    "tool": "Playwright",
+    "test": "await page.locator(\"#input-username\").fill(\"amar\");",
     "group": "Server templates",
     "label": "Django / Jinja",
     "also": "Nunjucks, Flask",
@@ -203,6 +229,8 @@ export const examples: Example[] = [
   },
   {
     "key": "erb",
+    "tool": "Capybara",
+    "test": "find(\"#button-check-out\").click",
     "group": "Server templates",
     "label": "Rails ERB",
     "also": "EJS",
@@ -219,6 +247,8 @@ export const examples: Example[] = [
   },
   {
     "key": "razor",
+    "tool": "Playwright for .NET",
+    "test": "await Page.Locator(\"#p-status\").IsVisibleAsync();",
     "group": "Server templates",
     "label": "ASP.NET Razor",
     "also": "Blazor",
@@ -235,6 +265,8 @@ export const examples: Example[] = [
   },
   {
     "key": "handlebars",
+    "tool": "Playwright",
+    "test": "await page.locator(\"#a-read-more\").click();",
     "group": "Server templates",
     "label": "Handlebars",
     "also": "Mustache",
@@ -251,6 +283,8 @@ export const examples: Example[] = [
   },
   {
     "key": "pug",
+    "tool": "Playwright",
+    "test": "await page.locator(\"#button-log-in\").click();",
     "group": "Server templates",
     "label": "Pug",
     "files": [
@@ -265,6 +299,8 @@ export const examples: Example[] = [
   },
   {
     "key": "php",
+    "tool": "Playwright",
+    "test": "await page.locator(\"#nav-main a\").first().click();",
     "group": "Server templates",
     "label": "PHP",
     "files": [
@@ -280,6 +316,8 @@ export const examples: Example[] = [
   },
   {
     "key": "mdx",
+    "tool": "Playwright",
+    "test": "await expect(page.locator(\"#callout-heads-up\")).toBeVisible();",
     "group": "Content",
     "label": "MDX",
     "files": [
@@ -294,6 +332,8 @@ export const examples: Example[] = [
   },
   {
     "key": "html",
+    "tool": "Playwright",
+    "test": "await page.locator(\"#input-email\").fill(\"a@b.co\");",
     "group": "Content",
     "label": "HTML",
     "files": [
