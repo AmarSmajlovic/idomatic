@@ -21,6 +21,7 @@ async function initConfig() {
         { title: "Django / Jinja / Nunjucks", value: "jinja" },
         { title: "Ruby on Rails (ERB)", value: "erb" },
         { title: "EJS", value: "ejs" },
+        { title: "ASP.NET Razor / Blazor", value: "razor" },
       ],
     },
   ]);

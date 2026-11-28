@@ -73,6 +73,12 @@ const defaultConfigs = {
     excludeTags: ["html", "head", "script"],
     includeExtensions: ["ejs"],
   },
+  razor: {
+    ...base,
+    excludeTags: ["html", "head", "script"],
+    includeExtensions: ["cshtml", "razor"],
+    excludeFiles: ["node_modules", "bin", "obj", "wwwroot"],
+  },
   handlebars: {
     ...base,
     excludeTags: ["html", "head", "script"],

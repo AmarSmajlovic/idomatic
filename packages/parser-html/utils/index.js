@@ -108,8 +108,9 @@ function getAttrValue(attributesStr, attrName) {
 function describe(attributesStr) {
   for (const name of DESCRIPTIVE_ATTRS) {
     const value = getAttrValue(attributesStr, name);
-    // Skip values that are template expressions, e.g. "{{label}}".
-    if (value && !/[{}]/.test(value)) return value;
+    // Skip values that are template expressions: "{{label}}", "${label}",
+    // or Razor's "@item.Name".
+    if (value && !/[{}]/.test(value) && !/^\s*@/.test(value)) return value;
   }
   return "";
 }

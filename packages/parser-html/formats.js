@@ -23,6 +23,29 @@ const maskHashComments = (c) => maskPattern(c, /\{#[\s\S]*?#\}/g);
 /** ERB and EJS: everything between `<%` and `%>`. */
 const maskErb = (c) => maskPattern(c, /<%[\s\S]*?%>/g);
 
+/**
+ * Razor (.cshtml) and Blazor (.razor): comments, code blocks, explicit
+ * expressions, the parenthesised part of `@if (...)`/`@foreach (...)`, and
+ * directive lines whose generics (`@model List<Product>`) look like tags.
+ */
+const maskRazor = composeMasks(
+  (c) => maskPattern(c, /@\*[\s\S]*?\*@/g),
+  (c) => maskPattern(c, /^[ \t]*@(?:model|using|inject|inherits|page|typeparam|attribute|implements|layout|namespace|addTagHelper|removeTagHelper|preservewhitespace|rendermode)\b[^\n]*/gm),
+  (c) => maskBalanced(c, /@(?:code|functions)?\s*(?=\{)/),
+  (c) => maskBalanced(c, /@[\w.]*\s*(?=\()/, "(", ")")
+);
+
+// Blazor built-ins that pass unknown attributes through to their element.
+const BLAZOR_PASS_THROUGH = new Set([
+  "EditForm", "InputText", "InputTextArea", "InputNumber", "InputCheckbox",
+  "InputDate", "InputSelect", "InputFile", "InputRadio", "NavLink",
+]);
+
+// Tag helpers and Razor markers that render no element of their own.
+const RAZOR_NON_RENDERING = new Set([
+  "text", "partial", "environment", "cache", "distributed-cache", "component",
+]);
+
 /** Runs `process` on the part after a leading `---` fence (Astro, MDX). */
 function afterFrontmatter(content, process) {
   const fence = /^\s*---\r?\n[\s\S]*?\r?\n---/.exec(content);
@@ -70,6 +93,19 @@ export const formats = [
       processTemplate(content, config, { mask: maskErb }),
   },
   {
+    name: "razor",
+    test: (file) => file.endsWith(".cshtml") || file.endsWith(".razor"),
+    process: (content, config, file) =>
+      processTemplate(content, config, {
+        mask: maskRazor,
+        skipTag: (tag) =>
+          RAZOR_NON_RENDERING.has(tag) ||
+          tag.startsWith("vc:") ||
+          // A Blazor component throws on a parameter it doesn't declare.
+          (file.endsWith(".razor") && /^[A-Z]/.test(tag) && !BLAZOR_PASS_THROUGH.has(tag)),
+      }),
+  },
+  {
     name: "vue",
     test: (file) => file.endsWith(".vue"),
     process: (content, config) => {
@@ -113,6 +149,12 @@ export const formats = [
 
 export function formatFor(filePath) {
   const file = filePath.toLowerCase();
-  return formats.find((f) => f.test(file));
+  const format = formats.find((f) => f.test(file));
+  return (
+    format && {
+      ...format,
+      process: (content, config) => format.process(content, config, file),
+    }
+  );
 }
 
