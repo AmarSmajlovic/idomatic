@@ -113,13 +113,25 @@ const defaultConfigs = {
     excludeTags: ["html", "head", "script"],
     includeExtensions: ["hbs", "handlebars", "gjs", "gts"],
   },
+  swiftui: {
+    ...base,
+    // Written as .accessibilityIdentifier("…"); attributeName is not used.
+    attributeName: "accessibilityIdentifier",
+    // Views to skip (e.g. "Text"), and your own views to tag as well.
+    excludeTags: [],
+    includeTags: [],
+    includeExtensions: ["swift"],
+    excludeFiles: ["node_modules", "Pods", "Carthage", ".build", "DerivedData"],
+  },
 };
 
 const JS_FRAMEWORKS = new Set(["js", "solid", "lit", "react-native"]);
 
 /** The parser package(s) a framework needs. */
 export const parsersFor = (framework) =>
-  framework === "angular"
+  framework === "swiftui"
+    ? ["@idomatic/parser-swift"]
+    : framework === "angular"
     ? ["@idomatic/parser-html", "@idomatic/parser-js"]
     : JS_FRAMEWORKS.has(framework)
       ? ["@idomatic/parser-js"]

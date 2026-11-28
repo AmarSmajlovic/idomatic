@@ -11,6 +11,13 @@ describe("slugify", () => {
     expect(slugify("Forgot password?")).toBe("forgot-password");
   });
 
+  it("folds accented letters instead of dropping them", () => {
+    expect(slugify("Prijavi se — ćao")).toBe("prijavi-se-cao");
+    expect(slugify("Đorđe Šećerović")).toBe("dorde-secerovic");
+    expect(slugify("Crème brûlée")).toBe("creme-brulee");
+    expect(slugify("Straße")).toBe("strasse");
+  });
+
   it("returns empty string for empty/undefined input", () => {
     expect(slugify("")).toBe("");
     expect(slugify(undefined)).toBe("");

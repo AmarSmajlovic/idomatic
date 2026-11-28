@@ -19,6 +19,11 @@ export function slugify(str, maxLen = MAX_SLUG_LENGTH) {
   return String(str)
     .trim()
     .toLowerCase()
+    // "ćao" → "cao", not "ao": strip accents before dropping other characters.
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/ß/g, "ss")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/-{2,}/g, "-")
     .replace(/^-+|-+$/g, "")

@@ -1,0 +1,51 @@
+{
+  "name": "@idomatic/parser-swift",
+  "version": "1.0.0",
+  "description": "SwiftUI parser for idomatic: adds .accessibilityIdentifier to controls for XCUITest",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AmarSmajlovic/idomatic.git",
+    "directory": "packages/parser-swift"
+  },
+  "homepage": "https://www.idomatic.dev",
+  "bugs": {
+    "url": "https://github.com/AmarSmajlovic/idomatic/issues"
+  },
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "idGen.js",
+    "grammar"
+  ],
+  "exports": {
+    ".": {
+      "import": "./index.js",
+      "require": "./index.js"
+    }
+  },
+  "keywords": [
+    "idomatic",
+    "parser",
+    "swift",
+    "swiftui",
+    "accessibilityIdentifier",
+    "xcuitest",
+    "ui-testing",
+    "test-automation"
+  ],
+  "author": "Amar Smajlovic",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "web-tree-sitter": "0.25.10"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.8"
+  }
+}
