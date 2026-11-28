@@ -82,7 +82,7 @@ const defaultConfigs = {
   handlebars: {
     ...base,
     excludeTags: ["html", "head", "script"],
-    includeExtensions: ["hbs", "handlebars"],
+    includeExtensions: ["hbs", "handlebars", "gjs", "gts"],
   },
 };
 

@@ -24,6 +24,8 @@ const parserMap = {
   ".ejs": "@idomatic/parser-html",
   ".cshtml": "@idomatic/parser-html",
   ".razor": "@idomatic/parser-html",
+  ".gjs": "@idomatic/parser-html",
+  ".gts": "@idomatic/parser-html",
 };
 
 export async function processFile(filePath, config, dry = false) {

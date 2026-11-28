@@ -1,5 +1,6 @@
 import { TEMPLATE_REGEX } from "./consts/index.js";
-import { processTemplate } from "./utils/index.js";
+import { processTemplate, existingIdsIn } from "./utils/index.js";
+import { createIdFactory } from "./idGen.js";
 import { maskPattern, maskBalanced, composeMasks } from "./utils/mask.js";
 
 /** Handlebars comments: `{{!-- ... --}}` and `{{! ... }}`. */
@@ -104,6 +105,26 @@ export const formats = [
           // A Blazor component throws on a parameter it doesn't declare.
           (file.endsWith(".razor") && /^[A-Z]/.test(tag) && !BLAZOR_PASS_THROUGH.has(tag)),
       }),
+  },
+  {
+    name: "ember-gjs",
+    test: (file) => file.endsWith(".gjs") || file.endsWith(".gts"),
+    process: (content, config) => {
+      const blocks = /<template>([\s\S]*?)<\/template>/g;
+      const existing = [...content.matchAll(blocks)].flatMap((m) =>
+        existingIdsIn(m[1], config, maskHandlebarsComments)
+      );
+      // One factory for the whole file, so two components never share an id.
+      const makeId = createIdFactory(config, existing);
+      return content.replace(
+        blocks,
+        (_, body) =>
+          `<template>${processTemplate(body, config, {
+            mask: maskHandlebarsComments,
+            makeId,
+          })}</template>`
+      );
+    },
   },
   {
     name: "vue",
