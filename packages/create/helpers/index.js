@@ -29,6 +29,14 @@ const defaultConfigs = {
     excludeTags: ["html", "head", "script", ...SOLID_CONTROL_FLOW],
     includeExtensions: ["jsx", "tsx"],
   },
+  "react-native": {
+    ...base,
+    // React Native components take testID, not id.
+    attributeName: "testID",
+    excludeTags: [],
+    includeExtensions: ["js", "jsx", "ts", "tsx"],
+    excludeFiles: ["node_modules", "ios", "android", ".expo"],
+  },
   lit: {
     ...base,
     excludeTags: ["html", "head", "script", "slot"],

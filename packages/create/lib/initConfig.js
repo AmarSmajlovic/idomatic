@@ -11,6 +11,7 @@ async function initConfig() {
       message: "Which framework are you using?",
       choices: [
         { title: "React (JS/TSX)", value: "js" },
+        { title: "React Native", value: "react-native" },
         { title: "SolidJS", value: "solid" },
         { title: "Lit / Web Components", value: "lit" },
         { title: "Angular", value: "angular" },

@@ -12,6 +12,7 @@ const b = types.builders;
 // Attributes that describe an element well, in priority order.
 const DESCRIPTIVE_ATTRS = [
   "aria-label",
+  "accessibilityLabel", // React Native
   "name",
   "placeholder",
   "alt",
@@ -167,7 +168,8 @@ export default function parseJS(filePath, config, dry = false) {
       const opening = path.node;
       const tag = getTagName(opening.name);
 
-      if (tagsToExclude.includes(tag)) {
+      // A Fragment renders no element and only accepts `key`.
+      if (tagsToExclude.includes(tag) || tag === "Fragment") {
         // Still visit JSX passed through props, e.g. fallback={<p>...</p>}.
         this.traverse(path);
         return;
