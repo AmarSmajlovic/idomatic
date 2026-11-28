@@ -147,13 +147,20 @@ function collectExistingIds(tags, attributeName) {
  *   `Fragment`, `svelte:*` and top-level script/style, and `<svelte:head>` content.
  * @param {(parts: string[]) => string} [options.makeId] - A shared id factory,
  *   when several templates in one file must not collide.
+ * @param {string} [options.quote] - Quote for the new attribute value; `'`
+ *   when the template itself sits inside a double-quoted JS string.
+ * @param {{ ms: MagicString, offset: number }} [options.target] - Write into
+ *   an existing MagicString at `offset` instead of a new one, for templates
+ *   embedded in a larger file (Lit, Angular inline). The return value is then
+ *   that whole file.
  * @returns {string} - The updated markup.
  */
 export function processTemplate(content, config, options = {}) {
-  const { mask, skipTag, component = false } = options;
+  const { mask, skipTag, component = false, quote = '"' } = options;
   const { attributeName, excludeTags = [] } = config;
   const scan = mask ? mask(content) : content;
-  const ms = new MagicString(content);
+  const ms = options.target ? options.target.ms : new MagicString(content);
+  const offset = options.target ? options.target.offset : 0;
   const tags = findOpeningTags(scan);
   const makeId =
     options.makeId ||
@@ -184,7 +191,7 @@ export function processTemplate(content, config, options = {}) {
     // block at the end (`<% end %>`) stays before the new id, not after it.
     const insertAt =
       attrsStart + content.slice(attrsStart, attrsEnd).trimEnd().length;
-    ms.appendLeft(insertAt, ` ${attributeName}="${idValue}"`);
+    ms.appendLeft(offset + insertAt, ` ${attributeName}=${quote}${idValue}${quote}`);
   }
 
   return ms.toString();

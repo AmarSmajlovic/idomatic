@@ -3,7 +3,7 @@ import prompts from "prompts";
 import { execSync } from "child_process";
 import { detectPackageManagerFallback } from "./utils/index.js";
 import initConfig from "./lib/initConfig.js";
-import { parserFor } from "./helpers/index.js";
+import { parsersFor } from "./helpers/index.js";
 
 console.log("✨ Welcome to idomatic setup!");
 
@@ -26,14 +26,15 @@ const pkg = detectPackageManagerFallback();
 
 // Install parser if opted-in
 if (res.installParsers) {
-  const parser = parserFor(framework);
+  const parsers = parsersFor(framework).join(" ");
   const installParserCmd = {
-    npm: `npm install ${parser} --save-dev`,
-    yarn: `yarn add ${parser} --dev`,
-    bun: `bun add -d ${parser}`,
+    npm: `npm install ${parsers} --save-dev`,
+    yarn: `yarn add ${parsers} --dev`,
+    pnpm: `pnpm add -D ${parsers}`,
+    bun: `bun add -d ${parsers}`,
   }[pkg];
 
-  console.log(`📦 Installing ${parser} with ${pkg}...`);
+  console.log(`📦 Installing ${parsers} with ${pkg}...`);
   execSync(installParserCmd, { stdio: "inherit" });
 }
 
@@ -41,6 +42,7 @@ if (res.installParsers) {
 const installCoreCmd = {
   npm: `npm install @idomatic/core --save-dev`,
   yarn: `yarn add @idomatic/core --dev`,
+  pnpm: `pnpm add -D @idomatic/core`,
   bun: `bun add -d @idomatic/core`,
 }[pkg];
 
