@@ -49,7 +49,7 @@ const faqs = [
   },
   {
     q: "What isn't supported yet?",
-    a: "Native mobile UI: SwiftUI, Jetpack Compose and Flutter aren't markup. Also markup that only exists at runtime, such as HTML built by a helper function or a component library. idomatic only sees what is written in your files.",
+    a: "Jetpack Compose and Flutter. Also markup that only exists at runtime, such as HTML built by a helper function or a component library. idomatic only sees what is written in your files.",
   },
 ];
 
@@ -141,8 +141,7 @@ export default function Home() {
           </p>
           <Frameworks />
           <p className="lp-fw-unsupported">
-            Not supported: SwiftUI, Jetpack Compose and Flutter. They
-            aren&apos;t markup, so they need their own parsers. Markup that
+            Not supported yet: Jetpack Compose and Flutter. Markup that
             helpers create at runtime, like Rails&apos; <code>link_to</code>,
             isn&apos;t in the file, so add those ids by hand.
           </p>

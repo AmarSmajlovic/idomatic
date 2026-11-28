@@ -6,6 +6,7 @@ import { Logo, brand } from "./logos";
 
 const groups: Example["group"][] = [
   "Component frameworks",
+  "Native apps",
   "Server templates",
   "Content",
 ];
@@ -13,7 +14,10 @@ const groups: Example["group"][] = [
 // Highlight every generated attribute so the only red in the code is what
 // idomatic wrote.
 function markIds(code: string, attr: string): ReactNode[] {
-  const re = new RegExp(`( ${attr}=["'][^"']*["']|\\(${attr}="[^"]*"\\))`, "g");
+  const re = new RegExp(
+    `( ${attr}=["'][^"']*["']|\\(${attr}="[^"]*"\\)|\\.${attr}\\("[^"]*"\\))`,
+    "g"
+  );
   return code.split(re).map((part, i) =>
     i % 2 === 1 ? (
       <mark key={i} className="lp-added">
@@ -99,7 +103,14 @@ export default function Frameworks() {
                 <code key={f}>{f}</code>
               ))}
             </dd>
-            {ex.attr !== "id" && (
+            {ex.attr === "accessibilityIdentifier" ? (
+              <>
+                <dt>Writes</dt>
+                <dd>
+                  A <code>.accessibilityIdentifier(&quot;…&quot;)</code> modifier
+                </dd>
+              </>
+            ) : ex.attr !== "id" && (
               <>
                 <dt>Writes</dt>
                 <dd>

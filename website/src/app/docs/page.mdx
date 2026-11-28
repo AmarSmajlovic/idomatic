@@ -6,7 +6,7 @@ toc: true
 
 # idomatic
 
-idomatic is a CLI tool that automatically injects `id` attributes into your components and templates: React, React Native, SolidJS, Vue, Svelte, Astro, Angular, Lit, Ember, Blade, Twig, Django/Jinja, ERB, Razor, Handlebars, Pug, PHP, MDX and plain HTML.
+idomatic is a CLI tool that automatically injects `id` attributes into your components and templates: React, React Native, SwiftUI, SolidJS, Vue, Svelte, Astro, Angular, Lit, Ember, Blade, Twig, Django/Jinja, ERB, Razor, Handlebars, Pug, PHP, MDX and plain HTML.
 
 It helps ensure better testability, maintainability, and traceability in your codebase by adding stable, unique `id` attributes where they're missing.
 
@@ -29,7 +29,7 @@ idomatic automatically scans your codebase and adds `id` attributes to elements 
 
 - **Non-destructive** - Only adds IDs where missing, never modifies existing ones
 - **Configurable** - Customize prefix, attribute name, excluded tags, and more
-- **Framework-agnostic** - Works with component frameworks, server templates (Blade, Twig, Django, Rails, Razor) and MDX. See [Framework Guides](#framework-guides).
+- **Framework-agnostic** - Works with component frameworks, server templates (Blade, Twig, Django, Rails, Razor), SwiftUI and MDX. See [Framework Guides](#framework-guides).
 
 ---
 
@@ -142,7 +142,8 @@ idomatic uses a `.idomatic.config.json` config file to customize how and where I
 | `prefix` | `string` | `""` | Optional string prepended to every id (e.g. `"qa-"`) |
 | `includeExtensions` | `string[]` | `["js", "jsx", "ts", "tsx"]` | File extensions to scan |
 | `excludeFiles` | `string[]` | `["node_modules"]` | Directories or files to ignore (supports glob patterns) |
-| `excludeTags` | `string[]` | `["html", "head"]` | HTML tags that should be skipped |
+| `excludeTags` | `string[]` | `["html", "head"]` | HTML tags that should be skipped (in SwiftUI, view names such as `"Text"`) |
+| `includeTags` | `string[]` | `[]` | SwiftUI only: your own views to tag as well as the built-in controls |
 
 ---
 
@@ -216,6 +217,7 @@ idomatic uses a `.idomatic.config.json` config file to customize how and where I
 |---|---|---|
 | React, Preact, Next.js | `.jsx` `.tsx` `.js` `.ts` | React (JS/TSX) |
 | React Native | `.jsx` `.tsx` | React Native (writes `testID`) |
+| SwiftUI | `.swift` | SwiftUI (writes `.accessibilityIdentifier`) |
 | SolidJS | `.jsx` `.tsx` | SolidJS |
 | Vue | `.vue` | HTML / Vue |
 | Svelte | `.svelte` | Svelte |
@@ -234,7 +236,7 @@ idomatic uses a `.idomatic.config.json` config file to customize how and where I
 | MDX | `.mdx` | MDX |
 | HTML | `.html` `.htm` | HTML / Vue |
 
-Not supported: SwiftUI, Jetpack Compose and Flutter, which aren't markup. idomatic only sees what is written in your files, so markup that a helper or component library builds at runtime needs its ids added by hand.
+Not supported yet: Jetpack Compose and Flutter. idomatic only sees what is written in your files, so markup that a helper or component library builds at runtime needs its ids added by hand.
 
 ### React / JSX / TSX
 
@@ -406,6 +408,23 @@ React Native goes through the JSX parser. Choose **React Native** in setup and t
   <Text testID="text-log-in">Log in</Text>
 </Pressable>
 ```
+
+### SwiftUI
+
+Choose **SwiftUI** in setup. It installs `@idomatic/parser-swift`, which adds `.accessibilityIdentifier("…")` to the end of each control's modifier chain, so XCUITest finds it with `app.buttons["button-log-in"]`. idomatic runs on Node, so your iOS project gets a `package.json`; add `node_modules/` to `.gitignore`.
+
+```swift
+Button("Log in") {
+    login()
+}
+.buttonStyle(.borderedProminent)
+.accessibilityIdentifier("button-log-in")
+```
+
+- **Tagged:** `Button`, `Text`, `TextField`, `SecureField`, `TextEditor`, `Toggle`, `Picker`, `Slider`, `Stepper`, `DatePicker`, `ColorPicker`, `Image`, `Label`, `Link`, `NavigationLink`, `Menu`, `ShareLink`, `ProgressView`. Add your own views with `includeTags`.
+- **Not tagged:** containers such as `VStack`, `List` and `Form`. SwiftUI passes a container's identifier to every child, and tests could no longer tell them apart. Views inside a control's label are skipped too, because SwiftUI merges them into the control. A Menu's items and a NavigationLink's destination are tagged.
+- **Names** come from `.accessibilityLabel("…")`, then the title (`Button("Log in")`), a label closure, the system image, or the bound state: `TextField("", text: $email)` becomes `textfield-email`.
+- **Left alone:** `#Preview` and `PreviewProvider`, anything that already has an identifier, and places where a modifier would change the type and break the build, such as `Text("a") + Text("b")` or a function that returns `Text`. Code the Swift grammar can't read yet, such as typed `throws(MyError)`, is skipped.
 
 ### Lit / Web Components
 

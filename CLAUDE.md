@@ -11,6 +11,7 @@ packages/
   core/         — Main CLI, entry point is bin/index.js
   parser-js/    — JSX/TSX, Lit and Angular inline templates, using recast + Babel
   parser-html/  — markup templates (HTML, Vue, Svelte, Blade, Twig, ERB, Razor, Pug, MDX, ...) using magic-string
+  parser-swift/ — SwiftUI: adds .accessibilityIdentifier via tree-sitter (patched grammar wasm in grammar/)
   create/       — Interactive setup CLI (npm init @idomatic)
 local-test/     — Manual test files (jsx, tsx, html, vue, ng.html)
 docs/           — DEVELOPMENT-ROADMAP.md, TESTING-PLAN.md, CONTRIBUTING.md
@@ -56,6 +57,9 @@ website/        — Next.js 15 + Nextra docs site
 - Do not touch the `website/` directory unless explicitly asked — it is a separate concern
 - New markup formats are an entry in `packages/parser-html/formats.js` plus a test file; embedded code is masked (see `utils/mask.js`)
 - `packages/parser-js/markup/` is a copy of `parser-html/utils/`; edit parser-html and copy it over (a test checks they match)
+- `parser-swift` only tags controls, never containers; every fixture must still compile (`swiftc -typecheck`, run by its tests on macOS)
+- `parser-swift/grammar/tree-sitter-swift.wasm` is built from tree-sitter-swift with `grammar/scanner.patch`; don't swap in an unpatched build (parses leak state into each other)
+- `idGen.js` is copied into parser-html, parser-js and parser-swift; keep the slug logic identical
 - Do not use UUIDs as the default ID format — the goal is semantic, human-readable IDs
 - Do not publish packages without bumping the version in `package.json`
 

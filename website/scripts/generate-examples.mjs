@@ -9,6 +9,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
 const parseHTML = (await import(path.join(root, "packages/parser-html/index.js"))).default;
 const parseJS = (await import(path.join(root, "packages/parser-js/index.js"))).default;
+const parseSwift = (await import(path.join(root, "packages/parser-swift/index.js"))).default;
 
 const SOLID = ["For", "Index", "Show", "Switch", "Match", "Suspense", "ErrorBoundary", "Portal", "Dynamic"];
 
@@ -148,6 +149,29 @@ export class SearchComponent {}`,
   </template>
 }`,
   },
+  // ---------- Native apps ----------
+  {
+    key: "swiftui", tool: "XCUITest", test: "app.buttons[\"button-log-in\"].tap()", group: "Native apps", label: "SwiftUI",
+    also: "iOS, iPadOS, macOS, watchOS", files: [".swift"], preset: "SwiftUI (iOS / macOS)", attr: "accessibilityIdentifier",
+    note: "Controls get .accessibilityIdentifier at the end of their modifier chain. Containers like VStack are skipped: SwiftUI would pass their identifier to every child.",
+    file: "LoginView.swift", parser: "swift",
+    before: `struct LoginView: View {
+    @State private var email = ""
+    @State private var remember = false
+
+    var body: some View {
+        VStack(spacing: 16) {
+            TextField("Email", text: $email)
+                .textContentType(.emailAddress)
+            Button("Log in") { signIn() }
+                .buttonStyle(.borderedProminent)
+            Toggle(isOn: $remember) {
+                Text("Remember me")
+            }
+        }
+    }
+}`,
+  },
   // ---------- Server templates ----------
   {
     key: "blade", tool: "Laravel Dusk", test: "$browser->type(\"#input-email\", \"a@b.co\");", group: "Server templates", label: "Laravel Blade",
@@ -276,12 +300,13 @@ for (const e of entries) {
   fs.writeFileSync(file, e.before);
   const config = { attributeName: e.attr || "id", prefix: "", excludeTags: e.exclude || [] };
   if (e.parser === "js") parseJS(file, config, false);
+  else if (e.parser === "swift") await parseSwift(file, config, false);
   else await parseHTML(file, config, false);
   const after = fs.readFileSync(file, "utf-8");
   if (after === e.before) throw new Error(`No change for ${e.key}`);
   // The test line must use an id the parser really wrote.
   const candidates = [...e.test.matchAll(/#([\w-]+)|"([\w-]+)"/g)].map((m) => m[1] || m[2]);
-  if (!candidates.some((id) => after.includes(`="${id}"`))) {
+  if (!candidates.some((id) => after.includes(`="${id}"`) || after.includes(`("${id}")`))) {
     throw new Error(`${e.key}: none of ${candidates.join(", ")} is an id in the output`);
   }
   const { parser, exclude, ...rest } = e;
@@ -299,7 +324,7 @@ export type Example = {
   key: string;
   tool: string;
   test: string;
-  group: "Component frameworks" | "Server templates" | "Content";
+  group: "Component frameworks" | "Native apps" | "Server templates" | "Content";
   label: string;
   also?: string;
   files: string[];
