@@ -9,7 +9,7 @@ import { Analytics } from "@vercel/analytics/next";
 
 export const metadata: Metadata = {
   description:
-    "Automatically adds id attributes to your HTML/JSX/TSX components for improved testing and QA processes.",
+    "A CLI that writes stable, readable id attributes into React, SolidJS, Vue, Angular, Svelte, Astro, Handlebars and HTML, named from the labels already in your markup.",
   metadataBase: new URL("https://idomatic.dev"),
   keywords: [
     "idomatic",
@@ -20,6 +20,10 @@ export const metadata: Metadata = {
     "React",
     "Vue",
     "Angular",
+    "Svelte",
+    "Astro",
+    "SolidJS",
+    "Handlebars",
     "ID Injection",
     "Testing",
     "QA",
@@ -53,7 +57,10 @@ export const metadata: Metadata = {
 
 const banner = (
   <Banner dismissible={false}>
-    🚀 idomatic adds stable, readable id attributes so your tests stop breaking.
+    idomatic 1.4 adds Svelte, Astro, Handlebars and SolidJS.{" "}
+    <a href="/changelog" style={{ textDecoration: "underline" }}>
+      See what changed
+    </a>
   </Banner>
 );
 const navbar = (
@@ -61,8 +68,8 @@ const navbar = (
     className="max-w-7xl!"
     logoLink="/"
     logo={
-      <p className="text-white text-xl font-semibold tracking-tight no-underline">
-        <span className="text-red-600">#</span>idomatic
+      <p className="text-xl font-semibold tracking-tight no-underline">
+        <span style={{ color: "#c8102e" }}>#</span>idomatic
       </p>
     }
     projectLink="https://github.com/AmarSmajlovic/idomatic"
