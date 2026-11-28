@@ -325,6 +325,19 @@
   overflow-wrap: anywhere;
 }
 
+/* The selector is too long for the value column, so it gets its own row. */
+.lp-props .lp-wide {
+  grid-column: 1 / -1;
+}
+
+.lp-props dd.lp-wide {
+  border-top: 0;
+  padding-top: 0;
+  overflow-wrap: normal;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
 .lp-id {
   color: var(--id);
   background: var(--id-bg);
@@ -464,10 +477,9 @@
 
 .lp-tabs {
   display: flex;
-  gap: 0.25rem;
-  overflow-x: auto;
+  flex-wrap: wrap;
+  gap: 0 0.25rem;
   border-bottom: 1px solid var(--rule);
-  scrollbar-width: thin;
 }
 
 .lp-tab {
@@ -508,11 +520,6 @@
   gap: 1rem;
 }
 
-@media (min-width: 900px) {
-  .lp-diff {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
 
 .lp-code {
   margin: 0;
