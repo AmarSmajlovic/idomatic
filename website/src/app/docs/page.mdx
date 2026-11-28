@@ -6,7 +6,7 @@ toc: true
 
 # idomatic
 
-idomatic is a CLI tool that automatically injects `id` attributes into your React, SolidJS, Vue, Angular, Svelte, Astro, Handlebars and plain HTML components.
+idomatic is a CLI tool that automatically injects `id` attributes into your components and templates: React, React Native, SolidJS, Vue, Svelte, Astro, Angular, Lit, Ember, Blade, Twig, Django/Jinja, ERB, Razor, Handlebars, Pug, PHP, MDX and plain HTML.
 
 It helps ensure better testability, maintainability, and traceability in your codebase by adding stable, unique `id` attributes where they're missing.
 
@@ -29,7 +29,7 @@ idomatic automatically scans your codebase and adds `id` attributes to elements 
 
 - **Non-destructive** - Only adds IDs where missing, never modifies existing ones
 - **Configurable** - Customize prefix, attribute name, excluded tags, and more
-- **Framework-agnostic** - Works with React, SolidJS, Vue, Angular, Svelte, Astro, Handlebars and plain HTML
+- **Framework-agnostic** - Works with component frameworks, server templates (Blade, Twig, Django, Rails, Razor) and MDX. See [Framework Guides](#framework-guides).
 
 ---
 
@@ -42,7 +42,7 @@ npm init @idomatic
 ```
 
 This command will:
-1. Ask you which framework you're using (React, SolidJS, HTML / Vue / Angular, Svelte, Astro, Handlebars)
+1. Ask you which framework or template language you're using
 2. Create a `.idomatic.config.json` configuration file
 3. Install `@idomatic/core` and the matching parser
 
@@ -212,6 +212,30 @@ idomatic uses a `.idomatic.config.json` config file to customize how and where I
 
 ## Framework Guides
 
+| Framework or language | Files | Setup choice |
+|---|---|---|
+| React, Preact, Next.js | `.jsx` `.tsx` `.js` `.ts` | React (JS/TSX) |
+| React Native | `.jsx` `.tsx` | React Native (writes `testID`) |
+| SolidJS | `.jsx` `.tsx` | SolidJS |
+| Vue | `.vue` | HTML / Vue |
+| Svelte | `.svelte` | Svelte |
+| Astro | `.astro` | Astro |
+| Angular | `.html` `.component.ts` | Angular |
+| Lit / Web Components | `.js` `.ts` | Lit / Web Components |
+| Ember | `.hbs` `.gjs` `.gts` | Handlebars / Ember |
+| Laravel Blade | `.blade.php` | Laravel Blade |
+| Twig | `.twig` | Twig (Symfony) |
+| Django, Jinja, Nunjucks | `.html` `.jinja` `.jinja2` `.j2` `.njk` | Django / Jinja / Nunjucks |
+| Rails ERB, EJS | `.erb` `.ejs` | Ruby on Rails (ERB) or EJS |
+| ASP.NET Razor, Blazor | `.cshtml` `.razor` | ASP.NET Razor / Blazor |
+| Handlebars, Mustache | `.hbs` `.handlebars` | Handlebars / Ember |
+| Pug | `.pug` | Pug |
+| PHP | `.php` `.phtml` | add `"php"` to `includeExtensions` |
+| MDX | `.mdx` | MDX |
+| HTML | `.html` `.htm` | HTML / Vue |
+
+Not supported: SwiftUI, Jetpack Compose and Flutter, which aren't markup. idomatic only sees what is written in your files, so markup that a helper or component library builds at runtime needs its ids added by hand.
+
 ### React / JSX / TSX
 
 idomatic works seamlessly with React components:
@@ -290,7 +314,7 @@ For Angular, idomatic processes external HTML template files:
 </div>
 ```
 
-**Note:** Make sure your Angular components use `templateUrl` to reference external HTML files.
+Inline templates work too. In `.component.ts` files, the `template` property of `@Component` is tagged; control flow such as `@if (...) { }` is left alone. If the template is a double-quoted string, the new ids use single quotes so the string stays valid. Choose **Angular** in `npm init @idomatic` to scan both `.html` and `.component.ts` files.
 
 ### Svelte
 
@@ -373,6 +397,86 @@ Solid components are JSX, so they go through the same parser as React. Choose **
 
 JSX passed through props, such as `<Show fallback={<p>Loading</p>}>`, is still tagged.
 
+### React Native
+
+React Native goes through the JSX parser. Choose **React Native** in setup and the config writes `testID`, which Detox, Maestro and React Native Testing Library select by. `accessibilityLabel` counts as a label, after `aria-label`.
+
+```tsx
+<Pressable accessibilityLabel="Log in" onPress={submit} testID="pressable-log-in">
+  <Text testID="text-log-in">Log in</Text>
+</Pressable>
+```
+
+### Lit / Web Components
+
+Markup in `` html`...` `` and `` svg`...` `` tagged templates is tagged, including templates nested inside `${...}`. Expressions are never touched, and other tagged templates (`` css`...` ``, `` sql`...` ``) are ignored.
+
+```ts
+return html`
+  <ul id="ul">
+    ${this.items.map((i) => html`<li id="li">${i}</li>`)}
+  </ul>
+`;
+```
+
+### Ember template tags
+
+Besides classic `.hbs` files, the `<template>` blocks in `.gjs` and `.gts` files are tagged. All blocks in one file share one set of ids, so two components never get the same one. With ember-test-selectors, set `"attributeName": "data-test"`.
+
+### Laravel Blade
+
+`.blade.php` files are tagged with Blade comments (`{{-- --}}`), `@php ... @endphp`, inline `@php(...)` and raw `<?php ?>` left alone, so a `>` in PHP never ends a tag. `<x-slot>` is skipped. Blade components such as `<x-button>` get an id like any element, so render `{{ $attributes }}` in the component to pass it through.
+
+### Twig
+
+`.twig` files (including `.html.twig`) are tagged with `{# comments #}` skipped. `{% if %}` and `{{ }}` inside a tag are fine.
+
+### Django, Jinja and Nunjucks
+
+`.jinja`, `.jinja2`, `.j2` and `.njk` files are supported. Django templates are usually `.html`: in an `.html` file that uses `{% %}` tags, `{# comments #}` are skipped too.
+
+### Rails ERB and EJS
+
+Everything between `<%` and `%>` is left alone, in `.erb` (including `.html.erb`) and `.ejs` files. Markup that a helper such as `link_to` or `form_with` builds at runtime isn't in the file, so pass `id:` to those helpers yourself.
+
+### ASP.NET Razor and Blazor
+
+In `.cshtml` and `.razor` files, `@* comments *@`, `@{ }` and `@code { }` blocks, `@(...)` expressions, `@if (...)` conditions and directive lines like `@model List<Product>` are left alone, so C# generics never look like tags. `<text>` and tag helpers such as `<partial>` are skipped.
+
+In `.razor` files, components are skipped unless they pass unknown attributes through (`EditForm`, `InputText`, `NavLink` and the other built-in inputs), because Blazor throws on a parameter a component doesn't declare.
+
+```razor
+<h1 id="h1">Counter</h1>
+<button class="btn" @onclick="Increment" id="button">Click me</button>
+<ProductCard Product="@featured" />
+```
+
+### Pug
+
+Ids are added as Pug attributes. Multi-line attribute lists and `li: a` block expansion work, and `#id` shorthand counts as an existing id. Comments, code lines (`-`), piped text, mixin calls and the body of text blocks (`p.`, `script.`) are left alone.
+
+**Before:**
+```pug
+form.login(method="post")
+  input(name="email" placeholder="Email")
+  button.btn(aria-label="Log in") Log in
+```
+
+**After:**
+```pug
+form.login(method="post" id="form")
+  input(name="email" placeholder="Email" id="input-email")
+  button.btn(aria-label="Log in" id="button-log-in") Log in
+```
+
+### MDX
+
+JSX elements in `.mdx` documents are tagged. Frontmatter, fenced and inline code, `import`/`export` blocks, JSX comments and `<https://...>` links are not, so code samples are never mistaken for elements.
+
+### PHP
+
+Plain `.php` and `.phtml` templates are supported with `<?php ?>` and `<?= ?>` blocks left alone. Add `"php"` to `includeExtensions`.
+
 ### Plain HTML
 
 **Before:**
@@ -415,10 +519,11 @@ jobs:
         with:
           node-version: '18'
       - run: npm ci
-      - run: npx idomatic scan --dry
+      - run: npx idomatic scan --write
+      - run: git diff --exit-code
 ```
 
-The `--dry` flag will exit with a non-zero code if any files would be modified, failing the CI check.
+`idomatic scan` itself always exits with 0. To fail the build when an element is missing an id, run it with `--write` and let `git diff --exit-code` fail if anything changed.
 
 ### Pre-commit Hook
 

@@ -47,7 +47,7 @@ const faqs = [
   },
   {
     q: "What isn't supported yet?",
-    a: "Angular inline templates written inside a .ts file. Use templateUrl with a separate .html file. Svelte and Astro script blocks are deliberately left alone.",
+    a: "Native mobile UI: SwiftUI, Jetpack Compose and Flutter aren't markup. Also markup that only exists at runtime, such as HTML built by a helper function or a component library. idomatic only sees what is written in your files.",
   },
 ];
 
@@ -118,13 +118,20 @@ export default function Home() {
       <section className="lp-section" aria-labelledby="lp-frameworks">
         <div className="lp-wrap">
           <h2 id="lp-frameworks" className="lp-h2">
-            Your templates, unchanged except for the ids
+            Works with the templates you already have
           </h2>
           <p className="lp-section-lede">
-            Formatting, comments and expressions stay as you wrote them. These
-            examples are real output from the parsers.
+            Pick yours to see which files it scans, what to choose in setup,
+            and what it leaves alone. Every example is real output from the
+            parsers.
           </p>
           <Frameworks />
+          <p className="lp-fw-unsupported">
+            Not supported: SwiftUI, Jetpack Compose and Flutter. They
+            aren&apos;t markup, so they need their own parsers. Markup that
+            helpers create at runtime, like Rails&apos; <code>link_to</code>,
+            isn&apos;t in the file, so add those ids by hand.
+          </p>
         </div>
       </section>
 
