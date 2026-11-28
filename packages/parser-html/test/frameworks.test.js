@@ -126,3 +126,13 @@ describe("Handlebars", () => {
     expect(changed).toBe(true);
   });
 });
+
+describe("Handlebars comments", () => {
+  it("does not tag markup inside {{!-- --}} or {{! }}", async () => {
+    const { out } = await run(
+      "c.hbs",
+      "{{!-- <div></div> --}}{{! <span></span> }}<p></p>"
+    );
+    expect(out).toBe('{{!-- <div></div> --}}{{! <span></span> }}<p data-testid="p"></p>');
+  });
+});

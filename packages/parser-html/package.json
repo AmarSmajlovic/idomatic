@@ -15,6 +15,7 @@
   "main": "index.js",
   "files": [
     "index.js",
+    "formats.js",
     "idGen.js",
     "utils",
     "consts",

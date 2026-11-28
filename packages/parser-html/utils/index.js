@@ -26,10 +26,10 @@ function escapeRegExp(str) {
 
 /**
  * Walks markup and returns every opening tag. Unlike a single regex, it treats
- * quoted strings and `{...}` / `{{...}}` expressions inside a tag as opaque, so
- * `onclick={() => a > b}` (Svelte, Astro) or `{{#if x}}class="a"{{/if}}`
- * (Handlebars) do not end the tag early. Comments and raw-text element bodies
- * (script, style, ...) are skipped.
+ * quoted strings and `{...}`, `{{...}}` and `(...)` inside a tag as opaque, so
+ * `onclick={() => a > b}` (Svelte, Astro), `{{#if x}}class="a"{{/if}}`
+ * (Handlebars) or `@if($a > $b)` (Blade) do not end the tag early. Comments
+ * and raw-text element bodies (script, style, ...) are skipped.
  */
 function findOpeningTags(content) {
   const tags = [];
@@ -62,9 +62,9 @@ function findOpeningTags(content) {
         if (ch === quote) quote = null;
       } else if (ch === '"' || ch === "'" || (ch === "`" && depth > 0)) {
         quote = ch;
-      } else if (ch === "{") {
+      } else if (ch === "{" || ch === "(") {
         depth++;
-      } else if (ch === "}") {
+      } else if (ch === "}" || ch === ")") {
         depth = Math.max(0, depth - 1);
       } else if (ch === ">" && depth === 0) {
         break;
@@ -133,34 +133,42 @@ function collectExistingIds(tags, attributeName) {
  * Inserts semantic, unique ids into every eligible tag of an HTML-like string
  * while preserving the original formatting.
  *
- * @param {string} content - Markup (HTML, Vue template, Svelte, Astro, Handlebars).
+ * @param {string} content - The markup.
  * @param {object} config - The configuration object.
  * @param {string} config.attributeName - The attribute name to add.
  * @param {string} [config.prefix] - The prefix for generated ids.
  * @param {string[]} [config.excludeTags] - Tag names to skip.
  * @param {object} [options]
- * @param {boolean} [options.component] - Skip non-rendering component tags
- *   (`slot`, `Fragment`, `svelte:*`) and top-level script/style blocks.
+ * @param {(content: string) => string} [options.mask] - Blanks embedded code
+ *   (same length) so it is never scanned; see ./mask.js.
+ * @param {(tagName: string) => boolean} [options.skipTag] - Format-specific
+ *   tags that never get an id.
+ * @param {boolean} [options.component] - Svelte/Astro: skip `slot`,
+ *   `Fragment`, `svelte:*` and top-level script/style, and `<svelte:head>` content.
+ * @param {(parts: string[]) => string} [options.makeId] - A shared id factory,
+ *   when several templates in one file must not collide.
  * @returns {string} - The updated markup.
  */
-function processTemplate(content, config, { component = false } = {}) {
+export function processTemplate(content, config, options = {}) {
+  const { mask, skipTag, component = false } = options;
   const { attributeName, excludeTags = [] } = config;
+  const scan = mask ? mask(content) : content;
   const ms = new MagicString(content);
-  const tags = findOpeningTags(content);
-  const makeId = createIdFactory(
-    config,
-    collectExistingIds(tags, attributeName)
-  );
+  const tags = findOpeningTags(scan);
+  const makeId =
+    options.makeId ||
+    createIdFactory(config, collectExistingIds(tags, attributeName));
 
   // `<svelte:head>` content goes into document.head, not the rendered page.
   const headRanges = component
-    ? [...content.matchAll(/<svelte:head[\s\S]*?<\/svelte:head>/g)].map(
+    ? [...scan.matchAll(/<svelte:head[\s\S]*?<\/svelte:head>/g)].map(
         (m) => [m.index, m.index + m[0].length]
       )
     : [];
 
   for (const { start, tagName, attributesStr, insertAt } of tags) {
     if (excludeTags.includes(tagName)) continue;
+    if (skipTag && skipTag(tagName)) continue;
     if (headRanges.some(([from, to]) => start > from && start < to)) continue;
     if (
       component &&
@@ -177,24 +185,8 @@ function processTemplate(content, config, { component = false } = {}) {
   return ms.toString();
 }
 
-export function processVueTemplate(templateContent, config) {
-  return processTemplate(templateContent, config);
-}
-
-export function processHtmlContent(htmlContent, config) {
-  return processTemplate(htmlContent, config);
-}
-
-/**
- * Svelte and Astro components: markup plus script/style blocks (and, for
- * Astro, a `---` frontmatter fence). Only the markup is touched.
- */
-export function processComponentContent(content, config) {
-  const frontmatter = /^\s*---\r?\n[\s\S]*?\r?\n---/.exec(content);
-  if (!frontmatter) return processTemplate(content, config, { component: true });
-
-  const head = frontmatter[0];
-  return (
-    head + processTemplate(content.slice(head.length), config, { component: true })
-  );
+/** Ids already present in a template, for seeding a shared factory. */
+export function existingIdsIn(content, config, mask) {
+  const tags = findOpeningTags(mask ? mask(content) : content);
+  return collectExistingIds(tags, config.attributeName);
 }
