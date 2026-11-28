@@ -55,6 +55,12 @@ export const formats = [
       processTemplate(content, config, { mask: maskHashComments }),
   },
   {
+    name: "jinja",
+    test: (file) => /\.(jinja2?|j2|njk)$/.test(file),
+    process: (content, config) =>
+      processTemplate(content, config, { mask: maskHashComments }),
+  },
+  {
     name: "vue",
     test: (file) => file.endsWith(".vue"),
     process: (content, config) => {
@@ -87,7 +93,12 @@ export const formats = [
   {
     name: "html",
     test: (file) => file.endsWith(".html") || file.endsWith(".htm"),
-    process: (content, config) => processTemplate(content, config),
+    // Django and Jinja templates are often plain .html; if a file uses
+    // {% %} tags, its {# #} comments are skipped too.
+    process: (content, config) =>
+      processTemplate(content, config, {
+        mask: content.includes("{%") ? maskHashComments : undefined,
+      }),
   },
 ];
 

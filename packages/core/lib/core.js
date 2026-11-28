@@ -16,6 +16,10 @@ const parserMap = {
   ".php": "@idomatic/parser-html",
   ".phtml": "@idomatic/parser-html",
   ".twig": "@idomatic/parser-html",
+  ".jinja": "@idomatic/parser-html",
+  ".jinja2": "@idomatic/parser-html",
+  ".j2": "@idomatic/parser-html",
+  ".njk": "@idomatic/parser-html",
 };
 
 export async function processFile(filePath, config, dry = false) {

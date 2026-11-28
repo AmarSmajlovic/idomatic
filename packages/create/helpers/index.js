@@ -56,6 +56,12 @@ const defaultConfigs = {
     includeExtensions: ["twig"],
     excludeFiles: ["node_modules", "public", "vendor", "var"],
   },
+  jinja: {
+    ...base,
+    excludeTags: ["html", "head", "script"],
+    includeExtensions: ["html", "jinja", "jinja2", "j2", "njk"],
+    excludeFiles: ["node_modules", "static", "venv", ".venv"],
+  },
   handlebars: {
     ...base,
     excludeTags: ["html", "head", "script"],
