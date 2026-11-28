@@ -11,14 +11,17 @@ const groups: Example["group"][] = [
   "Content",
 ];
 
-// Highlight every generated attribute so the only red in the code is what
-// idomatic wrote.
+// What idomatic adds, per kind of identifier. Highlighting it is the only
+// red in the code.
+const added: Record<string, string> = {
+  accessibilityIdentifier: String.raw`\.accessibilityIdentifier\("[^"]*"\)`,
+  key: String.raw`key: (?:const )?Key\('[^']*'\),?`,
+  testTag: String.raw`(?:modifier = Modifier)?\.testTag\("[^"]*"\),?|import androidx\.compose\.ui\.(?:Modifier|platform\.testTag)`,
+};
+
 function markIds(code: string, attr: string): ReactNode[] {
-  const re = new RegExp(
-    `( ${attr}=["'][^"']*["']|\\(${attr}="[^"]*"\\)|\\.${attr}\\("[^"]*"\\))`,
-    "g"
-  );
-  return code.split(re).map((part, i) =>
+  const pattern = added[attr] ?? String.raw` ${attr}=["'][^"']*["']|\(${attr}="[^"]*"\)`;
+  return code.split(new RegExp(`(${pattern})`, "g")).map((part, i) =>
     i % 2 === 1 ? (
       <mark key={i} className="lp-added">
         {part}
@@ -29,15 +32,33 @@ function markIds(code: string, attr: string): ReactNode[] {
   );
 }
 
+function writes(ex: Example): ReactNode {
+  switch (ex.attr) {
+    case "id":
+      return null;
+    case "accessibilityIdentifier":
+      return <><code>.accessibilityIdentifier(&quot;…&quot;)</code> on each control</>;
+    case "key":
+      return <><code>key: const Key(&apos;…&apos;)</code> on each widget</>;
+    case "testTag":
+      return <><code>Modifier.testTag(&quot;…&quot;)</code> on each composable</>;
+    default:
+      return <><code>{ex.attr}</code> instead of <code>id</code></>;
+  }
+}
+
 export default function Frameworks() {
   const [key, setKey] = useState(examples[0].key);
+  const [view, setView] = useState<"after" | "before">("after");
   const panel = useRef<HTMLDivElement>(null);
   const ex = examples.find((e) => e.key === key) ?? examples[0];
   const { color, dark } = brand(ex.key);
+  const writesWhat = writes(ex);
 
   const select = (next: string) => {
     setKey(next);
-    // On small screens the card is below the grid; bring it into view.
+    setView("after");
+    // On small screens the card is below the picker; bring it into view.
     const el = panel.current;
     if (el && el.getBoundingClientRect().top > window.innerHeight * 0.6) {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -47,32 +68,37 @@ export default function Frameworks() {
 
   return (
     <div className="lp-fw">
-      {groups.map((g) => (
-        <div key={g} className="lp-fw-group">
-          <h3>{g}</h3>
-          <ul className="lp-tiles">
-            {examples
-              .filter((e) => e.group === g)
-              .map((e) => (
-                <li key={e.key}>
-                  <button
-                    type="button"
-                    className="lp-tile"
-                    aria-pressed={e.key === key}
-                    aria-controls="fw-panel"
-                    onClick={() => select(e.key)}
-                    style={{ "--brand": brand(e.key).color } as CSSProperties}
-                    data-dark={brand(e.key).dark ? "" : undefined}
-                  >
-                    <Logo name={e.key} size={26} />
-                    <span className="lp-tile-name">{e.label}</span>
-                    <span className="lp-tile-files">{e.files.slice(0, 2).join(" ")}</span>
-                  </button>
-                </li>
-              ))}
-          </ul>
-        </div>
-      ))}
+      <div className="lp-fw-picker">
+        {groups.map((g) => (
+          <div key={g} className="lp-fw-group">
+            <h3>{g}</h3>
+            <ul className="lp-chips">
+              {examples
+                .filter((e) => e.group === g)
+                .map((e) => (
+                  <li key={e.key}>
+                    <button
+                      type="button"
+                      className="lp-chip"
+                      aria-pressed={e.key === key}
+                      aria-controls="fw-panel"
+                      onClick={() => select(e.key)}
+                      style={{ "--brand": brand(e.key).color } as CSSProperties}
+                      data-dark={brand(e.key).dark ? "" : undefined}
+                    >
+                      <Logo name={e.key} size={18} />
+                      {e.label}
+                    </button>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ))}
+        <p className="lp-fw-unsupported">
+          Markup that helpers build at runtime, like Rails&apos;{" "}
+          <code>link_to</code>, isn&apos;t in the file, so add those ids by hand.
+        </p>
+      </div>
 
       <div
         id="fw-panel"
@@ -90,63 +116,53 @@ export default function Frameworks() {
           </div>
         </div>
 
-        <div className="lp-card-body">
-          <dl className="lp-card-facts">
+        <dl className="lp-card-facts">
+          <div>
             <dt>Set up</dt>
             <dd>
-              Run <code>npm init @idomatic</code> and choose{" "}
-              <strong>{ex.preset}</strong>.
+              Run <code>npm init @idomatic</code> and choose <strong>{ex.preset}</strong>.
             </dd>
+          </div>
+          <div>
             <dt>Scans</dt>
             <dd className="lp-card-files">
               {ex.files.map((f) => (
                 <code key={f}>{f}</code>
               ))}
             </dd>
-            {ex.attr === "accessibilityIdentifier" ? (
-              <>
-                <dt>Writes</dt>
-                <dd>
-                  A <code>.accessibilityIdentifier(&quot;…&quot;)</code> modifier
-                </dd>
-              </>
-            ) : ex.attr !== "id" && (
-              <>
-                <dt>Writes</dt>
-                <dd>
-                  <code>{ex.attr}</code> instead of <code>id</code>
-                </dd>
-              </>
-            )}
+          </div>
+          {writesWhat && (
+            <div>
+              <dt>Writes</dt>
+              <dd>{writesWhat}</dd>
+            </div>
+          )}
+          <div className="lp-card-note">
             <dt>Good to know</dt>
             <dd>{ex.note}</dd>
-            <dt>In your tests</dt>
-            <dd>
-              <span className="lp-card-tool">{ex.tool}</span>
-              <code className="lp-card-test">{ex.test}</code>
-            </dd>
-          </dl>
-
-          <div className="lp-card-code">
-            <figure className="lp-code">
-              <figcaption>
-                <span>{ex.file}</span>
-                <span className="lp-muted">as written</span>
-              </figcaption>
-              <pre tabIndex={0}>
-                <code>{ex.before}</code>
-              </pre>
-            </figure>
-            <figure className="lp-code">
-              <figcaption>
-                <span>{ex.file}</span>
-                <span className="lp-muted">after idomatic scan --write</span>
-              </figcaption>
-              <pre tabIndex={0}>
-                <code>{markIds(ex.after, ex.attr)}</code>
-              </pre>
-            </figure>
           </div>
+        </dl>
+
+        <figure className="lp-code">
+          <figcaption>
+            <span>{ex.file}</span>
+            <span className="lp-views" role="group" aria-label="Show code">
+              <button type="button" aria-pressed={view === "before"} onClick={() => setView("before")}>
+                As written
+              </button>
+              <button type="button" aria-pressed={view === "after"} onClick={() => setView("after")}>
+                After idomatic
+              </button>
+            </span>
+          </figcaption>
+          <pre tabIndex={0}>
+            <code>{view === "after" ? markIds(ex.after, ex.attr) : ex.before}</code>
+          </pre>
+        </figure>
+
+        <div className="lp-card-test">
+          <span className="lp-card-tool">In {ex.tool}</span>
+          <code>{ex.test}</code>
         </div>
       </div>
     </div>

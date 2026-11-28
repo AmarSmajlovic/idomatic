@@ -1,7 +1,7 @@
 import {
   siAngular, siAstro, siDjango, siEmberdotjs, siHandlebarsdotjs, siHtml5,
   siLaravel, siLit, siMdx, siPhp, siPug, siReact, siRubyonrails, siBlazor,
-  siSolid, siSvelte, siSwift, siSymfony, siVuedotjs,
+  siSolid, siSvelte, siSwift, siSymfony, siVuedotjs, siFlutter, siJetpackcompose,
 } from "simple-icons";
 
 type Icon = { title: string; path: string; hex: string };
@@ -11,6 +11,8 @@ export const logos: Record<string, Icon> = {
   react: siReact,
   "react-native": siReact,
   swiftui: siSwift,
+  flutter: siFlutter,
+  compose: siJetpackcompose,
   solid: siSolid,
   vue: siVuedotjs,
   svelte: siSvelte,

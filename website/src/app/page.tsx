@@ -48,8 +48,42 @@ const faqs = [
     a: "Yes. In JSX, <Button> gets an id like any other element, so your component needs to pass it through to the element it renders. Add a component to excludeTags if it shouldn't get one.",
   },
   {
-    q: "What isn't supported yet?",
-    a: "Jetpack Compose and Flutter. Also markup that only exists at runtime, such as HTML built by a helper function or a component library. idomatic only sees what is written in your files.",
+    q: "Does it work for mobile apps?",
+    a: "Yes. React Native gets testID for Detox and Maestro. SwiftUI gets .accessibilityIdentifier for XCUITest, Flutter gets a Key for find.byKey, and Jetpack Compose gets Modifier.testTag for onNodeWithTag.",
+  },
+  {
+    q: "What can't it see?",
+    a: "Markup that only exists at runtime, such as HTML built by a helper function or a component library. idomatic only sees what is written in your files.",
+  },
+];
+
+const habit = [
+  {
+    step: "Preview",
+    text: "Lists the files that would change. Touches nothing.",
+    lines: [
+      ["cmd", "$ npx idomatic scan --dry"],
+      ["", "[Dry Run] Would update: src/Login.tsx"],
+      ["", "[Dry Run] Would update: ios/Login.swift"],
+    ],
+  },
+  {
+    step: "Write",
+    text: "Adds the missing ids. A second run finds nothing to do.",
+    lines: [
+      ["cmd", "$ npx idomatic scan --write"],
+      ["", "✅ Updated: src/Login.tsx"],
+      ["", "✅ Updated: ios/Login.swift"],
+    ],
+  },
+  {
+    step: "Keep it",
+    text: "Fail CI when a new element ships without one.",
+    lines: [
+      ["", "# .github/workflows/ids.yml"],
+      ["cmd", "- run: npx idomatic scan --write"],
+      ["cmd", "- run: git diff --exit-code"],
+    ],
   },
 ];
 
@@ -57,44 +91,46 @@ export default function Home() {
   return (
     <div className={`lp ${sans.variable} ${mono.variable}`}>
       <section className="lp-hero" aria-labelledby="lp-title">
-        <div className="lp-wrap">
-          <h1 id="lp-title" className="lp-title">
-            Every element gets a name your tests can find.
-          </h1>
-          <p className="lp-lede">
-            idomatic reads the labels already in your markup, like aria-label,
-            name, placeholder and text, and writes them into stable{" "}
-            <code>id</code> attributes. It never renames an id that&apos;s
-            already there.
-          </p>
-          <div className="lp-hero-actions">
-            <CopyCommand command="npm init @idomatic" />
-            <Link href="/docs" className="lp-link">
-              Read the docs
-            </Link>
+        <div className="lp-wrap lp-hero-grid">
+          <div className="lp-hero-copy">
+            <h1 id="lp-title" className="lp-title">
+              Every element gets a name your tests can find.
+            </h1>
+            <p className="lp-lede">
+              idomatic reads the labels already in your code, like aria-label,
+              placeholder and button text, and writes them into stable ids. On
+              the web that&apos;s <code>id</code>; in SwiftUI, Flutter and
+              Compose it&apos;s what their test tools look for. Ids you already
+              have are never renamed.
+            </p>
+            <div className="lp-hero-actions">
+              <CopyCommand command="npm init @idomatic" />
+              <Link href="/docs" className="lp-link">
+                Read the docs
+              </Link>
+            </div>
+            <a href="#lp-frameworks" className="lp-works">
+              <span className="lp-works-logos" aria-hidden="true">
+                {examples
+                  .filter((e) => e.key !== "react-native")
+                  .map((e) => (
+                    <Logo key={e.key} name={e.key} size={20} />
+                  ))}
+              </span>
+              <span className="lp-works-text">
+                {examples.length} frameworks, web and native
+              </span>
+            </a>
           </div>
-          <a href="#lp-frameworks" className="lp-works">
-            <span className="lp-works-logos" aria-hidden="true">
-              {examples
-                .filter((e) => e.key !== "react-native")
-                .map((e) => (
-                  <Logo key={e.key} name={e.key} size={22} />
-                ))}
-            </span>
-            <span className="lp-works-text">
-              Works with {examples.length} frameworks and template languages
-            </span>
-          </a>
-        </div>
-
-        <div className="lp-wrap lp-wrap-wide" id="inspector">
-          <Inspector />
+          <div className="lp-hero-demo" id="inspector">
+            <Inspector />
+          </div>
         </div>
       </section>
 
       <section className="lp-section" aria-labelledby="lp-sources">
         <div className="lp-wrap lp-split">
-          <div>
+          <div className="lp-sticky">
             <h2 id="lp-sources" className="lp-h2">
               Where the name comes from
             </h2>
@@ -104,10 +140,15 @@ export default function Home() {
               <code>-2</code>, <code>-3</code> and so on.
             </p>
             <p>
-              The same labels give an element its accessible name. If something
-              comes out as plain <code>div</code>, a screen reader probably
-              can&apos;t describe it either. Check it in your browser&apos;s
-              accessibility panel or the{" "}
+              Native code works the same way: <code>.accessibilityLabel</code>,
+              a title, <code>labelText</code> or{" "}
+              <code>contentDescription</code>, then the text.
+            </p>
+            <p>
+              These labels are also an element&apos;s accessible name. If
+              something comes out as plain <code>div</code>, a screen reader
+              probably can&apos;t describe it either. Check it in your
+              browser&apos;s accessibility panel or the{" "}
               <a
                 className="lp-link"
                 href="https://developer.apple.com/documentation/accessibility/accessibility-inspector"
@@ -129,61 +170,51 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="lp-section" aria-labelledby="lp-frameworks">
+      <section className="lp-section lp-section-tinted" aria-labelledby="lp-frameworks">
         <div className="lp-wrap">
           <h2 id="lp-frameworks" className="lp-h2">
-            Works with the templates you already have
+            Works with the code you already have
           </h2>
           <p className="lp-section-lede">
-            Pick yours to see which files it scans, what to choose in setup,
-            and what it leaves alone. Every example is real output from the
-            parsers.
+            Pick yours to see what it scans, what it writes and what your test
+            looks like. Every example is real output from the parsers.
           </p>
           <Frameworks />
-          <p className="lp-fw-unsupported">
-            Not supported yet: Jetpack Compose and Flutter. Markup that
-            helpers create at runtime, like Rails&apos; <code>link_to</code>,
-            isn&apos;t in the file, so add those ids by hand.
-          </p>
         </div>
       </section>
 
-      <section className="lp-section" aria-labelledby="lp-rerun">
-        <div className="lp-wrap lp-split">
-          <div>
-            <h2 id="lp-rerun" className="lp-h2">
-              Preview it, write it, run it again
-            </h2>
-            <p>
-              <code>--dry</code> lists the files that would change and touches
-              nothing. <code>--write</code> applies the changes. A second run
-              finds nothing to do, so it&apos;s safe as a pre-commit hook.
-            </p>
-          </div>
-          <pre className="lp-terminal" tabIndex={0} aria-label="Terminal output">
-            <code>
-              <span className="lp-cmd">$ npx idomatic scan --dry</span>
-              {"\n"}📂 Found 2 files. Dry scanning...
-              {"\n"}[Dry Run] Would update: src/Counter.svelte
-              {"\n"}[Dry Run] Would update: src/LoginForm.tsx
-              {"\n"}🎉 Init scan complete!
-              {"\n\n"}
-              <span className="lp-cmd">$ npx idomatic scan --write</span>
-              {"\n"}📂 Found 2 files. Scanning...
-              {"\n"}✅ Updated: src/Counter.svelte
-              {"\n"}✅ Updated: src/LoginForm.tsx
-              {"\n"}🎉 Init scan complete!
-              {"\n\n"}
-              <span className="lp-cmd">$ npx idomatic scan --write</span>
-              {"\n"}📂 Found 2 files. Scanning...
-              {"\n"}🎉 Init scan complete!
-            </code>
-          </pre>
+      <section className="lp-section" aria-labelledby="lp-habit">
+        <div className="lp-wrap">
+          <h2 id="lp-habit" className="lp-h2">
+            Make it a habit, not a cleanup
+          </h2>
+          <p className="lp-section-lede">
+            Run it once to catch up, then let CI keep it that way. New elements
+            get their ids in the same pull request that adds them.
+          </p>
+          <ol className="lp-habit">
+            {habit.map((h) => (
+              <li key={h.step}>
+                <h3>{h.step}</h3>
+                <p>{h.text}</p>
+                <pre className="lp-terminal" tabIndex={0}>
+                  <code>
+                    {h.lines.map(([kind, line], i) => (
+                      <span key={i} className={kind === "cmd" ? "lp-cmd" : undefined}>
+                        {line}
+                        {"\n"}
+                      </span>
+                    ))}
+                  </code>
+                </pre>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
       <section className="lp-section" aria-labelledby="lp-faq">
-        <div className="lp-wrap lp-split">
+        <div className="lp-wrap">
           <h2 id="lp-faq" className="lp-h2">
             Questions
           </h2>
@@ -199,16 +230,18 @@ export default function Home() {
       </section>
 
       <section className="lp-section lp-closing" aria-labelledby="lp-start">
-        <div className="lp-wrap">
-          <h2 id="lp-start" className="lp-h2">
-            Try it on one folder first
-          </h2>
-          <p>
-            Setup asks which framework you use, writes{" "}
-            <code>.idomatic.config.json</code> and installs the right parser.
-            Point <code>excludeFiles</code> at everything but one folder, run
-            with <code>--dry</code>, and read the list.
-          </p>
+        <div className="lp-wrap lp-closing-inner">
+          <div>
+            <h2 id="lp-start" className="lp-h2">
+              Try it on one folder first
+            </h2>
+            <p>
+              Setup asks which framework you use, writes{" "}
+              <code>.idomatic.config.json</code> and installs the right parser.
+              Point <code>excludeFiles</code> at everything but one folder, run
+              with <code>--dry</code>, and read the list.
+            </p>
+          </div>
           <CopyCommand command="npm init @idomatic" />
         </div>
       </section>

@@ -12,6 +12,8 @@ packages/
   parser-js/    — JSX/TSX, Lit and Angular inline templates, using recast + Babel
   parser-html/  — markup templates (HTML, Vue, Svelte, Blade, Twig, ERB, Razor, Pug, MDX, ...) using magic-string
   parser-swift/ — SwiftUI: adds .accessibilityIdentifier via tree-sitter (patched grammar wasm in grammar/)
+  parser-dart/  — Flutter: adds key: const Key(...) via tree-sitter
+  parser-kotlin/— Jetpack Compose: adds Modifier.testTag(...) via tree-sitter
   create/       — Interactive setup CLI (npm init @idomatic)
 local-test/     — Manual test files (jsx, tsx, html, vue, ng.html)
 docs/           — DEVELOPMENT-ROADMAP.md, TESTING-PLAN.md, CONTRIBUTING.md
@@ -59,7 +61,9 @@ website/        — Next.js 15 + Nextra docs site
 - `packages/parser-js/markup/` is a copy of `parser-html/utils/`; edit parser-html and copy it over (a test checks they match)
 - `parser-swift` only tags controls, never containers; every fixture must still compile (`swiftc -typecheck`, run by its tests on macOS)
 - `parser-swift/grammar/tree-sitter-swift.wasm` is built from tree-sitter-swift with `grammar/scanner.patch`; don't swap in an unpatched build (parses leak state into each other)
-- `idGen.js` is copied into parser-html, parser-js and parser-swift; keep the slug logic identical
+- `parser-dart` must never give two siblings the same key (Flutter throws): no keys inside for/.map/itemBuilder or outside build methods. `test/flutter_app` runs a real widget test when Flutter is on PATH
+- `parser-kotlin` tests compile and run a Compose UI test in `test/compose_app` when Gradle is on PATH
+- `idGen.js` is copied into every parser package; keep the slug logic identical
 - Do not use UUIDs as the default ID format — the goal is semantic, human-readable IDs
 - Do not publish packages without bumping the version in `package.json`
 

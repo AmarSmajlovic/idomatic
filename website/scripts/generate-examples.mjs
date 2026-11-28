@@ -10,6 +10,8 @@ const root = path.resolve(here, "../..");
 const parseHTML = (await import(path.join(root, "packages/parser-html/index.js"))).default;
 const parseJS = (await import(path.join(root, "packages/parser-js/index.js"))).default;
 const parseSwift = (await import(path.join(root, "packages/parser-swift/index.js"))).default;
+const parseDart = (await import(path.join(root, "packages/parser-dart/index.js"))).default;
+const parseKotlin = (await import(path.join(root, "packages/parser-kotlin/index.js"))).default;
 
 const SOLID = ["For", "Index", "Show", "Switch", "Match", "Suspense", "ErrorBoundary", "Portal", "Dynamic"];
 
@@ -172,6 +174,48 @@ export class SearchComponent {}`,
     }
 }`,
   },
+  {
+    key: "flutter", tool: "flutter_test", test: "await tester.tap(find.byKey(const Key('elevatedbutton-log-in')));", group: "Native apps", label: "Flutter",
+    files: [".dart"], preset: "Flutter", attr: "key",
+    note: "Widgets in build methods get a Key. Widgets that one line repeats (for, .map, itemBuilder) are skipped, so Flutter never sees duplicate keys.",
+    file: "login_page.dart", parser: "dart",
+    before: `@override
+Widget build(BuildContext context) {
+  return Column(
+    children: [
+      TextField(
+        controller: _email,
+        decoration: const InputDecoration(labelText: 'Email'),
+      ),
+      ElevatedButton(
+        onPressed: _login,
+        child: const Text('Log in'),
+      ),
+      for (final tip in tips) Text(tip),
+    ],
+  );
+}`,
+  },
+  {
+    key: "compose", tool: "Compose UI test", test: "composeTestRule.onNodeWithTag(\"button-log-in\").performClick()", group: "Native apps", label: "Jetpack Compose",
+    also: "Compose Multiplatform", files: [".kt"], preset: "Jetpack Compose (Android / Multiplatform)", attr: "testTag",
+    note: "Controls get Modifier.testTag. An existing modifier is extended, and the imports are added if missing. Previews are skipped.",
+    file: "LoginScreen.kt", parser: "kotlin",
+    before: `@Composable
+fun LoginScreen(onLogin: () -> Unit) {
+    var email by remember { mutableStateOf("") }
+    Column {
+        TextField(
+            value = email,
+            onValueChange = { email = it },
+            label = { Text("Email") },
+        )
+        Button(onClick = onLogin, modifier = Modifier.fillMaxWidth()) {
+            Text("Log in")
+        }
+    }
+}`,
+  },
   // ---------- Server templates ----------
   {
     key: "blade", tool: "Laravel Dusk", test: "$browser->type(\"#input-email\", \"a@b.co\");", group: "Server templates", label: "Laravel Blade",
@@ -301,12 +345,15 @@ for (const e of entries) {
   const config = { attributeName: e.attr || "id", prefix: "", excludeTags: e.exclude || [] };
   if (e.parser === "js") parseJS(file, config, false);
   else if (e.parser === "swift") await parseSwift(file, config, false);
+  else if (e.parser === "dart") await parseDart(file, config, false);
+  else if (e.parser === "kotlin") await parseKotlin(file, config, false);
   else await parseHTML(file, config, false);
   const after = fs.readFileSync(file, "utf-8");
   if (after === e.before) throw new Error(`No change for ${e.key}`);
   // The test line must use an id the parser really wrote.
-  const candidates = [...e.test.matchAll(/#([\w-]+)|"([\w-]+)"/g)].map((m) => m[1] || m[2]);
-  if (!candidates.some((id) => after.includes(`="${id}"`) || after.includes(`("${id}")`))) {
+  const candidates = [...e.test.matchAll(/#([\w-]+)|"([\w-]+)"|'([\w-]+)'/g)].map((m) => m[1] || m[2] || m[3]);
+  const written = (id) => [`="${id}"`, `("${id}")`, `('${id}')`].some((s) => after.includes(s));
+  if (!candidates.some(written)) {
     throw new Error(`${e.key}: none of ${candidates.join(", ")} is an id in the output`);
   }
   const { parser, exclude, ...rest } = e;

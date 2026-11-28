@@ -2,11 +2,11 @@
 
 All notable changes to idomatic. This project follows [semantic versioning](https://semver.org).
 
-## 1.6.0 — 2026-11-28
+## 1.6.0 — 2026-11-29
 
-SwiftUI support. 1.5.0 was not published to npm on its own; this release includes it.
+Native apps: SwiftUI, Flutter and Jetpack Compose. 1.5.0 was not published to npm on its own; this release includes it.
 
-**Packages:** `@idomatic/core@1.6.0` · `@idomatic/create@1.5.0` · `@idomatic/parser-swift@1.0.0` (new) · `@idomatic/parser-js@1.3.1` · `@idomatic/parser-html@1.3.1`
+**Packages:** `@idomatic/core@1.6.0` · `@idomatic/create@1.5.0` · `@idomatic/parser-swift@1.0.0` (new) · `@idomatic/parser-dart@1.0.0` (new) · `@idomatic/parser-kotlin@1.0.0` (new) · `@idomatic/parser-js@1.3.1` · `@idomatic/parser-html@1.3.1`
 
 ### Added
 
@@ -14,7 +14,14 @@ SwiftUI support. 1.5.0 was not published to npm on its own; this release include
   - Containers (`VStack`, `List`, `Form`…) are skipped: SwiftUI passes a container's identifier to every child. Add your own views with the new `includeTags` option.
   - Names come from `.accessibilityLabel`, the title, a label closure, the system image or the bound state (`$email`).
   - Previews, views inside a control's label, and places where a modifier would change the type (`Text("a") + Text("b")`, a function returning `Text`) are left alone.
-- A **SwiftUI** choice in `npm init @idomatic`.
+- **Flutter** (`.dart`), in the new `@idomatic/parser-dart` package. Widgets in `build` methods get `key: const Key('…')`, for `find.byKey`.
+  - Widgets that one line repeats (`for`, `.map`, `List.generate`, `itemBuilder`) and helper methods are skipped, so Flutter never sees duplicate keys.
+  - A control's label isn't keyed separately; `key` goes first so `child` stays last; `const` isn't repeated inside a `const` expression.
+- **Jetpack Compose** (`.kt`), in the new `@idomatic/parser-kotlin` package. Composables get `Modifier.testTag("…")`, for `onNodeWithTag`.
+  - An existing modifier is extended; otherwise `modifier = Modifier.testTag(…)` is added, with the imports.
+  - A control's content and previews are skipped.
+- **SwiftUI**, **Flutter** and **Jetpack Compose** choices in `npm init @idomatic`.
+- The landing page shows the same screen on each platform: pick SwiftUI, Flutter or Compose to see the identifier and the test line it gets.
 
 ### Fixed
 
