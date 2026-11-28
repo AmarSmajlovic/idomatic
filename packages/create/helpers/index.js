@@ -62,6 +62,17 @@ const defaultConfigs = {
     includeExtensions: ["html", "jinja", "jinja2", "j2", "njk"],
     excludeFiles: ["node_modules", "static", "venv", ".venv"],
   },
+  erb: {
+    ...base,
+    excludeTags: ["html", "head", "script"],
+    includeExtensions: ["erb"],
+    excludeFiles: ["node_modules", "public", "vendor", "tmp"],
+  },
+  ejs: {
+    ...base,
+    excludeTags: ["html", "head", "script"],
+    includeExtensions: ["ejs"],
+  },
   handlebars: {
     ...base,
     excludeTags: ["html", "head", "script"],

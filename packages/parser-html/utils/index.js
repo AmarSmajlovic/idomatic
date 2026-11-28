@@ -76,13 +76,12 @@ function findOpeningTags(content) {
     const selfClosing = content[j - 1] === "/";
     const attrsStart = lt + nameMatch[0].length;
     const attributesStr = content.slice(attrsStart, selfClosing ? j - 1 : j);
-    // Insert right after the last attribute so existing spacing before `>` or
-    // `/>` is kept: `<input name="a" />` -> `<input name="a" id="x" />`.
     tags.push({
       start: lt,
       tagName,
       attributesStr,
-      insertAt: attrsStart + attributesStr.trimEnd().length,
+      attrsStart,
+      attrsEnd: selfClosing ? j - 1 : j,
     });
     i = j + 1;
 
@@ -166,7 +165,7 @@ export function processTemplate(content, config, options = {}) {
       )
     : [];
 
-  for (const { start, tagName, attributesStr, insertAt } of tags) {
+  for (const { start, tagName, attributesStr, attrsStart, attrsEnd } of tags) {
     if (excludeTags.includes(tagName)) continue;
     if (skipTag && skipTag(tagName)) continue;
     if (headRanges.some(([from, to]) => start > from && start < to)) continue;
@@ -179,6 +178,11 @@ export function processTemplate(content, config, options = {}) {
     if (hasAttribute(attributesStr, attributeName)) continue;
 
     const idValue = makeId([tagName, describe(attributesStr)]);
+    // Insert after the last attribute of the *original* text, so spacing
+    // before `>` or `/>` is kept (`<input name="a" id="x" />`) and a masked
+    // block at the end (`<% end %>`) stays before the new id, not after it.
+    const insertAt =
+      attrsStart + content.slice(attrsStart, attrsEnd).trimEnd().length;
     ms.appendLeft(insertAt, ` ${attributeName}="${idValue}"`);
   }
 

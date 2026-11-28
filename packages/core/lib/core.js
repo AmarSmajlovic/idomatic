@@ -20,6 +20,8 @@ const parserMap = {
   ".jinja2": "@idomatic/parser-html",
   ".j2": "@idomatic/parser-html",
   ".njk": "@idomatic/parser-html",
+  ".erb": "@idomatic/parser-html",
+  ".ejs": "@idomatic/parser-html",
 };
 
 export async function processFile(filePath, config, dry = false) {

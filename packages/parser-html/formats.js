@@ -20,6 +20,9 @@ const maskBlade = composeMasks(
 /** Twig, Jinja, Nunjucks and Django comments: `{# ... #}`. */
 const maskHashComments = (c) => maskPattern(c, /\{#[\s\S]*?#\}/g);
 
+/** ERB and EJS: everything between `<%` and `%>`. */
+const maskErb = (c) => maskPattern(c, /<%[\s\S]*?%>/g);
+
 /** Runs `process` on the part after a leading `---` fence (Astro, MDX). */
 function afterFrontmatter(content, process) {
   const fence = /^\s*---\r?\n[\s\S]*?\r?\n---/.exec(content);
@@ -59,6 +62,12 @@ export const formats = [
     test: (file) => /\.(jinja2?|j2|njk)$/.test(file),
     process: (content, config) =>
       processTemplate(content, config, { mask: maskHashComments }),
+  },
+  {
+    name: "erb",
+    test: (file) => file.endsWith(".erb") || file.endsWith(".ejs"),
+    process: (content, config) =>
+      processTemplate(content, config, { mask: maskErb }),
   },
   {
     name: "vue",

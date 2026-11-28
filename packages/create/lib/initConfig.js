@@ -19,6 +19,8 @@ async function initConfig() {
         { title: "Laravel Blade", value: "blade" },
         { title: "Twig (Symfony)", value: "twig" },
         { title: "Django / Jinja / Nunjucks", value: "jinja" },
+        { title: "Ruby on Rails (ERB)", value: "erb" },
+        { title: "EJS", value: "ejs" },
       ],
     },
   ]);
