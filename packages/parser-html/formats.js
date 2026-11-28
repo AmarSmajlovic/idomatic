@@ -17,6 +17,9 @@ const maskBlade = composeMasks(
   maskPhp
 );
 
+/** Twig, Jinja, Nunjucks and Django comments: `{# ... #}`. */
+const maskHashComments = (c) => maskPattern(c, /\{#[\s\S]*?#\}/g);
+
 /** Runs `process` on the part after a leading `---` fence (Astro, MDX). */
 function afterFrontmatter(content, process) {
   const fence = /^\s*---\r?\n[\s\S]*?\r?\n---/.exec(content);
@@ -44,6 +47,12 @@ export const formats = [
     test: (file) => file.endsWith(".php") || file.endsWith(".phtml"),
     process: (content, config) =>
       processTemplate(content, config, { mask: maskPhp }),
+  },
+  {
+    name: "twig",
+    test: (file) => file.endsWith(".twig"),
+    process: (content, config) =>
+      processTemplate(content, config, { mask: maskHashComments }),
   },
   {
     name: "vue",

@@ -50,6 +50,12 @@ const defaultConfigs = {
     includeExtensions: ["blade.php"],
     excludeFiles: ["node_modules", "public", "vendor", "storage"],
   },
+  twig: {
+    ...base,
+    excludeTags: ["html", "head", "script"],
+    includeExtensions: ["twig"],
+    excludeFiles: ["node_modules", "public", "vendor", "var"],
+  },
   handlebars: {
     ...base,
     excludeTags: ["html", "head", "script"],

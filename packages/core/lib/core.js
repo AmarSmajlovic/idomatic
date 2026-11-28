@@ -15,6 +15,7 @@ const parserMap = {
   ".handlebars": "@idomatic/parser-html",
   ".php": "@idomatic/parser-html",
   ".phtml": "@idomatic/parser-html",
+  ".twig": "@idomatic/parser-html",
 };
 
 export async function processFile(filePath, config, dry = false) {

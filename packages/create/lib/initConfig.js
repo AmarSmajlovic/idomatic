@@ -17,6 +17,7 @@ async function initConfig() {
         { title: "Astro", value: "astro" },
         { title: "Handlebars / Ember", value: "handlebars" },
         { title: "Laravel Blade", value: "blade" },
+        { title: "Twig (Symfony)", value: "twig" },
       ],
     },
   ]);
