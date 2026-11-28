@@ -119,8 +119,8 @@ export default function Inspector() {
               <span className="lp-muted">None</span>
             )}
           </dd>
-          <dt>Test selector</dt>
-          <dd>
+          <dt className="lp-wide">Test selector</dt>
+          <dd className="lp-wide">
             {applied ? (
               <code className="lp-selector">{selector}</code>
             ) : (
