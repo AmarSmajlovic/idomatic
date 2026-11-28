@@ -15,6 +15,7 @@ async function initConfig() {
         { title: "SolidJS", value: "solid" },
         { title: "SwiftUI (iOS / macOS)", value: "swiftui" },
         { title: "Flutter", value: "flutter" },
+        { title: "Jetpack Compose (Android / Multiplatform)", value: "compose" },
         { title: "Lit / Web Components", value: "lit" },
         { title: "Angular", value: "angular" },
         { title: "HTML / Vue", value: "html" },

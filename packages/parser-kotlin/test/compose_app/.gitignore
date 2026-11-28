@@ -1,0 +1,4 @@
+.gradle/
+build/
+.kotlin/
+src/main/kotlin/LoginScreen.kt

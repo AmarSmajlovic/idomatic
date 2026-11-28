@@ -31,6 +31,7 @@ const parserMap = {
   ".jade": "@idomatic/parser-html",
   ".swift": "@idomatic/parser-swift",
   ".dart": "@idomatic/parser-dart",
+  ".kt": "@idomatic/parser-kotlin",
 };
 
 export async function processFile(filePath, config, dry = false) {

@@ -137,6 +137,16 @@ const defaultConfigs = {
       "android", "ios", "macos", "linux", "windows", "web",
     ],
   },
+  compose: {
+    ...base,
+    // Written as Modifier.testTag("…"); attributeName is not used.
+    attributeName: "testTag",
+    // Composables to skip (e.g. "Text"), and your own composables to tag as well.
+    excludeTags: [],
+    includeTags: [],
+    includeExtensions: ["kt"],
+    excludeFiles: ["node_modules", "**/build", "**/.gradle", ".idea"],
+  },
 };
 
 const HTML = "@idomatic/parser-html";
@@ -150,6 +160,7 @@ const PARSERS = {
   angular: [HTML, JS],
   swiftui: ["@idomatic/parser-swift"],
   flutter: ["@idomatic/parser-dart"],
+  compose: ["@idomatic/parser-kotlin"],
 };
 
 /** The parser package(s) a framework needs. */
