@@ -1,7 +1,7 @@
 {
   "name": "@idomatic/parser-html",
-  "version": "1.1.1",
-  "description": "HTML/Vue/Angular parser for idomatic CLI",
+  "version": "1.2.0",
+  "description": "HTML, Vue, Angular, Svelte, Astro and Handlebars parser for idomatic CLI",
   "type": "module",
   "repository": {
     "type": "git",
@@ -29,6 +29,9 @@
     "html",
     "vue",
     "angular",
+    "svelte",
+    "astro",
+    "handlebars",
     "data-testid",
     "test-automation",
     "playwright",

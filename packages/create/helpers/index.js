@@ -1,20 +1,59 @@
+const base = {
+  attributeName: "id",
+  idStrategy: "semantic",
+  prefix: "",
+  excludeFiles: ["node_modules", "public"],
+};
+
+// Solid control-flow components render no DOM node of their own.
+const SOLID_CONTROL_FLOW = [
+  "For",
+  "Index",
+  "Show",
+  "Switch",
+  "Match",
+  "Suspense",
+  "ErrorBoundary",
+  "Portal",
+  "Dynamic",
+];
+
 const defaultConfigs = {
   js: {
-    attributeName: "id",
-    idStrategy: "semantic",
-    prefix: "",
+    ...base,
     excludeTags: ["html", "head", "script"],
     includeExtensions: ["js", "jsx", "ts", "tsx"],
-    excludeFiles: ["node_modules", "public"],
+  },
+  solid: {
+    ...base,
+    excludeTags: ["html", "head", "script", ...SOLID_CONTROL_FLOW],
+    includeExtensions: ["jsx", "tsx"],
   },
   html: {
-    attributeName: "id",
-    idStrategy: "semantic",
-    prefix: "",
+    ...base,
     excludeTags: ["html", "head", "script"],
     includeExtensions: ["html", "vue"],
-    excludeFiles: ["node_modules", "public"],
+  },
+  svelte: {
+    ...base,
+    excludeTags: ["html", "head", "script"],
+    includeExtensions: ["svelte"],
+  },
+  astro: {
+    ...base,
+    excludeTags: ["html", "head", "script"],
+    includeExtensions: ["astro"],
+  },
+  handlebars: {
+    ...base,
+    excludeTags: ["html", "head", "script"],
+    includeExtensions: ["hbs", "handlebars"],
   },
 };
+
+export const parserFor = (framework) =>
+  framework === "js" || framework === "solid"
+    ? "@idomatic/parser-js"
+    : "@idomatic/parser-html";
 
 export default defaultConfigs;

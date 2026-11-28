@@ -3,6 +3,7 @@ import prompts from "prompts";
 import { execSync } from "child_process";
 import { detectPackageManagerFallback } from "./utils/index.js";
 import initConfig from "./lib/initConfig.js";
+import { parserFor } from "./helpers/index.js";
 
 console.log("✨ Welcome to idomatic setup!");
 
@@ -25,8 +26,7 @@ const pkg = detectPackageManagerFallback();
 
 // Install parser if opted-in
 if (res.installParsers) {
-  const parser =
-    framework === "js" ? "@idomatic/parser-js" : "@idomatic/parser-html";
+  const parser = parserFor(framework);
   const installParserCmd = {
     npm: `npm install ${parser} --save-dev`,
     yarn: `yarn add ${parser} --dev`,

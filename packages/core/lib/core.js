@@ -9,7 +9,10 @@ const parserMap = {
   ".tsx": "@idomatic/parser-js",
   ".html": "@idomatic/parser-html",
   ".vue": "@idomatic/parser-html",
-  ".ng.html": "@idomatic/parser-html",
+  ".svelte": "@idomatic/parser-html",
+  ".astro": "@idomatic/parser-html",
+  ".hbs": "@idomatic/parser-html",
+  ".handlebars": "@idomatic/parser-html",
 };
 
 export async function processFile(filePath, config, dry = false) {

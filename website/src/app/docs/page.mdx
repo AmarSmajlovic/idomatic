@@ -6,7 +6,7 @@ toc: true
 
 # idomatic
 
-idomatic is a CLI tool that automatically injects `id` attributes into your HTML/JSX/TSX/Vue/Angular components.
+idomatic is a CLI tool that automatically injects `id` attributes into your React, SolidJS, Vue, Angular, Svelte, Astro, Handlebars and plain HTML components.
 
 It helps ensure better testability, maintainability, and traceability in your codebase by adding stable, unique `id` attributes where they're missing.
 
@@ -29,7 +29,7 @@ idomatic automatically scans your codebase and adds `id` attributes to elements 
 
 - **Non-destructive** - Only adds IDs where missing, never modifies existing ones
 - **Configurable** - Customize prefix, attribute name, excluded tags, and more
-- **Framework-agnostic** - Works with React, Vue, Angular, and plain HTML
+- **Framework-agnostic** - Works with React, SolidJS, Vue, Angular, Svelte, Astro, Handlebars and plain HTML
 
 ---
 
@@ -42,9 +42,9 @@ npm init @idomatic
 ```
 
 This command will:
-1. Ask you which framework you're using (React, Vue, Angular, HTML)
+1. Ask you which framework you're using (React, SolidJS, HTML / Vue / Angular, Svelte, Astro, Handlebars)
 2. Create a `.idomatic.config.json` configuration file
-3. Add recommended scripts to your `package.json`
+3. Install `@idomatic/core` and the matching parser
 
 ### Manual Installation
 
@@ -77,7 +77,7 @@ This shows which files would be modified without actually changing them.
 ### 3. Apply Changes
 
 ```bash
-npx idomatic scan
+npx idomatic scan --write
 ```
 
 This scans your files and injects missing `id` attributes.
@@ -88,10 +88,10 @@ This scans your files and injects missing `id` attributes.
 
 ### `idomatic scan`
 
-Scans your files and injects missing `id` attributes based on your config.
+Scans your files and injects missing `id` attributes based on your config. Pass exactly one flag; with no flag it only prints usage.
 
 ```bash
-npx idomatic scan
+npx idomatic scan --write
 ```
 
 **Options:**
@@ -99,7 +99,7 @@ npx idomatic scan
 | Flag | Description |
 |------|-------------|
 | `--dry` | Preview changes without modifying files |
-| `--verbose` | Show detailed output |
+| `--write` | Apply changes to your files |
 
 ### `idomatic scan --dry`
 
@@ -291,6 +291,87 @@ For Angular, idomatic processes external HTML template files:
 ```
 
 **Note:** Make sure your Angular components use `templateUrl` to reference external HTML files.
+
+### Svelte
+
+idomatic tags the markup in `.svelte` files. `<script>` and `<style>` blocks are left alone, and `<svelte:head>`, other `<svelte:*>` elements and `<slot>` are skipped. Expressions are understood, so a `>` inside `on:click={...}` doesn't confuse it.
+
+**Before:**
+```svelte
+<script>
+  let count = 0;
+</script>
+
+<button aria-label="Increment" on:click={() => count++}>{count}</button>
+```
+
+**After:**
+```svelte
+<script>
+  let count = 0;
+</script>
+
+<button aria-label="Increment" on:click={() => count++} id="button-increment">{count}</button>
+```
+
+### Astro
+
+In `.astro` files the `---` frontmatter is left untouched and only the template is tagged. `<Fragment>` and `<slot>` are skipped.
+
+**Before:**
+```astro
+---
+const links = ["docs", "blog"];
+---
+<nav aria-label="Main">
+  {links.map((link) => <a href={`/${link}`}>{link}</a>)}
+</nav>
+```
+
+**After:**
+```astro
+---
+const links = ["docs", "blog"];
+---
+<nav aria-label="Main" id="nav-main">
+  {links.map((link) => <a href={`/${link}`} id="a">{link}</a>)}
+</nav>
+```
+
+> An element inside a loop gets a single static id, so every rendered copy shares it. In tests, scope it: `page.locator("#nav-main #a").nth(1)`. The same applies to `.map()` in JSX and `{{#each}}` in Handlebars.
+
+### Handlebars / Ember
+
+`.hbs` and `.handlebars` templates are supported, including mustaches inside tags. An attribute whose value is an expression, like `alt="{{name}}"`, is never used to build the id name.
+
+**Before:**
+```handlebars
+<div class="card" {{#if featured}}data-featured{{/if}}>
+  <img alt="{{title}}" src="{{cover}}">
+  <a title="Read more" href="{{url}}">Read</a>
+</div>
+```
+
+**After:**
+```handlebars
+<div class="card" {{#if featured}}data-featured{{/if}} id="div">
+  <img alt="{{title}}" src="{{cover}}" id="img">
+  <a title="Read more" href="{{url}}" id="a-read-more">Read</a>
+</div>
+```
+
+### SolidJS
+
+Solid components are JSX, so they go through the same parser as React. Choose **SolidJS** in `npm init @idomatic` and the config skips Solid's control-flow components, which render no DOM node of their own:
+
+```json
+{
+  "includeExtensions": ["jsx", "tsx"],
+  "excludeTags": ["html", "head", "script", "For", "Index", "Show", "Switch", "Match", "Suspense", "ErrorBoundary", "Portal", "Dynamic"]
+}
+```
+
+JSX passed through props, such as `<Show fallback={<p>Loading</p>}>`, is still tagged.
 
 ### Plain HTML
 

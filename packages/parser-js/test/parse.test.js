@@ -83,3 +83,12 @@ function parseJSWith(code, cfg) {
   parseJS(file, cfg, false);
   return fs.readFileSync(file, "utf-8");
 }
+
+describe("JSX inside props", () => {
+  it("tags elements passed as prop values", () => {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "idomatic-props-")), "a.jsx");
+    fs.writeFileSync(file, 'const A = () => <Button icon={<svg aria-label="Close" />}>x</Button>;\n');
+    parseJS(file, { attributeName: "id", prefix: "", excludeTags: [] }, false);
+    expect(fs.readFileSync(file, "utf-8")).toContain('<svg aria-label="Close" id="svg-close" />');
+  });
+});
