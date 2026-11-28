@@ -68,7 +68,7 @@ export const metadata: Metadata = {
 
 const banner = (
   <Banner dismissible={false}>
-    idomatic 1.5 adds Blade, Twig, Django, Rails, Razor, Pug, MDX, Lit and more.{" "}
+    idomatic 1.6 adds SwiftUI: accessibility identifiers for XCUITest.{" "}
     <a href="/changelog" style={{ textDecoration: "underline" }}>
       See what changed
     </a>

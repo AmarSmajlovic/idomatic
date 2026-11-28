@@ -6,6 +6,11 @@ describe("slugify", () => {
     expect(slugify("Email Address")).toBe("email-address");
   });
 
+  it("folds accented letters instead of dropping them", () => {
+    expect(slugify("Prijavi se — ćao")).toBe("prijavi-se-cao");
+    expect(slugify("Đorđe Šećerović")).toBe("dorde-secerovic");
+  });
+
   it("returns empty string for empty input", () => {
     expect(slugify("")).toBe("");
   });

@@ -1,0 +1,21 @@
+--- a/src/scanner.c
++++ b/src/scanner.c
+@@ -234,7 +234,7 @@
+ };
+ 
+ void *tree_sitter_swift_external_scanner_create() {
+-    return calloc(0, sizeof(struct ScannerState));
++    return calloc(1, sizeof(struct ScannerState));
+ }
+ 
+ void tree_sitter_swift_external_scanner_destroy(void *payload) {
+@@ -261,7 +261,9 @@
+     const char *buffer,
+     unsigned length
+ ) {
++    struct ScannerState *reset_state = (struct ScannerState *)payload;
+     if (length < 4) {
++        reset_state->ongoing_raw_str_hash_count = 0;
+         return;
+     }
+ 

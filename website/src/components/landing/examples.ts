@@ -5,7 +5,7 @@ export type Example = {
   key: string;
   tool: string;
   test: string;
-  group: "Component frameworks" | "Server templates" | "Content";
+  group: "Component frameworks" | "Native apps" | "Server templates" | "Content";
   label: string;
   also?: string;
   files: string[];
@@ -172,6 +172,22 @@ export const examples: Example[] = [
     "file": "todo-list.gjs",
     "before": "export default class TodoList extends Component {\n  <template>\n    <ul>\n      {{#each @todos as |todo|}}\n        <li>{{todo.title}}</li>\n      {{/each}}\n    </ul>\n    <button aria-label=\"Add todo\" {{on \"click\" this.add}}>+</button>\n  </template>\n}",
     "after": "export default class TodoList extends Component {\n  <template>\n    <ul data-test=\"ul\">\n      {{#each @todos as |todo|}}\n        <li data-test=\"li\">{{todo.title}}</li>\n      {{/each}}\n    </ul>\n    <button aria-label=\"Add todo\" {{on \"click\" this.add}} data-test=\"button-add-todo\">+</button>\n  </template>\n}"
+  },
+  {
+    "key": "swiftui",
+    "tool": "XCUITest",
+    "test": "app.buttons[\"button-log-in\"].tap()",
+    "group": "Native apps",
+    "label": "SwiftUI",
+    "files": [
+      ".swift"
+    ],
+    "preset": "SwiftUI (iOS / macOS)",
+    "attr": "accessibilityIdentifier",
+    "note": "Controls get .accessibilityIdentifier at the end of their modifier chain. Containers like VStack are skipped: SwiftUI would pass their identifier to every child.",
+    "file": "LoginView.swift",
+    "before": "struct LoginView: View {\n    @State private var email = \"\"\n    @State private var remember = false\n\n    var body: some View {\n        VStack(spacing: 16) {\n            TextField(\"Email\", text: $email)\n                .textContentType(.emailAddress)\n            Button(\"Log in\") { signIn() }\n                .buttonStyle(.borderedProminent)\n            Toggle(isOn: $remember) {\n                Text(\"Remember me\")\n            }\n        }\n    }\n}",
+    "after": "struct LoginView: View {\n    @State private var email = \"\"\n    @State private var remember = false\n\n    var body: some View {\n        VStack(spacing: 16) {\n            TextField(\"Email\", text: $email)\n                .textContentType(.emailAddress)\n                .accessibilityIdentifier(\"textfield-email\")\n            Button(\"Log in\") { signIn() }\n                .buttonStyle(.borderedProminent)\n                .accessibilityIdentifier(\"button-log-in\")\n            Toggle(isOn: $remember) {\n                Text(\"Remember me\")\n            }\n            .accessibilityIdentifier(\"toggle-remember-me\")\n        }\n    }\n}"
   },
   {
     "key": "blade",

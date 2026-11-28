@@ -49,4 +49,8 @@ const installCoreCmd = {
 console.log(`📦 Installing @idomatic/core with ${pkg}...`);
 execSync(installCoreCmd, { stdio: "inherit" });
 
+if (framework === "swiftui") {
+  console.log("ℹ️  Add node_modules/ to your .gitignore; Xcode does not need it.");
+}
+
 console.log("🎉 You're ready to run: npx idomatic scan --dry");

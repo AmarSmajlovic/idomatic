@@ -1,6 +1,6 @@
 {
   "name": "@idomatic/parser-html",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Markup parser for idomatic: HTML, Vue, Angular, Svelte, Astro, Handlebars, Ember, Blade, PHP, Twig, Jinja, Django, ERB, EJS, Razor, Blazor, Pug and MDX",
   "type": "module",
   "repository": {
