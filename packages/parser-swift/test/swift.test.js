@@ -68,7 +68,7 @@ describe("SwiftUI rules", () => {
 
   it("tags a control once, not the views inside its label", async () => {
     const out = await processSwift(fixture("Tricky.swift"), config);
-    expect(out).toContain('Text("Save")\n                    }\n                        .accessibilityIdentifier("button-save")');
+    expect(out).toContain('Text("Save")\n                    }\n                    .accessibilityIdentifier("button-save")');
     expect(out).toContain('Text("Home").tag(Tab.home)\n');
     expect(out).toContain('Label("Actions", systemImage: "ellipsis.circle")\n');
   });
@@ -99,6 +99,13 @@ describe("SwiftUI rules", () => {
   it("keeps a one-line view on one line", async () => {
     const out = await processSwift(fixture("Tricky.swift"), config);
     expect(out).toContain('var body: some View { Text(name).accessibilityIdentifier("text") }');
+  });
+
+  it("lines a modifier up with a closing brace on its own line", async () => {
+    const out = await processSwift(fixture("Tricky.swift"), config);
+    expect(out).toContain(
+      '                    Toggle(isOn: $wifi) {\n                        Text("Wi-Fi")\n                    }\n                    .accessibilityIdentifier("toggle-wi-fi")\n'
+    );
   });
 
   it("indents with tabs in a tab-indented file", async () => {

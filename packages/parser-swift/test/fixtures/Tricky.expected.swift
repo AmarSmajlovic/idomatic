@@ -29,18 +29,18 @@ struct SettingsView: View {
                     Toggle(isOn: $wifi) {
                         Text("Wi-Fi")
                     }
-                        .accessibilityIdentifier("toggle-wi-fi")
+                    .accessibilityIdentifier("toggle-wi-fi")
                     Slider(value: $volume)
                         .accessibilityIdentifier("slider-volume")
                     Picker("Tab", selection: $tab) {
                         Text("Home").tag(Tab.home)
                         Text("Settings").tag(Tab.settings)
                     }
-                        .accessibilityIdentifier("picker-tab")
+                    .accessibilityIdentifier("picker-tab")
                     Button(action: save) {
                         Text("Save")
                     }
-                        .accessibilityIdentifier("button-save")
+                    .accessibilityIdentifier("button-save")
                     Button("Log in") { save() }
                         .accessibilityIdentifier("button-log-in")
                     Button("Log in") { save() }
@@ -62,18 +62,18 @@ struct SettingsView: View {
                     } label: {
                         Label("Actions", systemImage: "ellipsis.circle")
                     }
-                        .accessibilityIdentifier("menu-actions")
+                    .accessibilityIdentifier("menu-actions")
                     NavigationLink {
                         Text("Detail screen")
                             .accessibilityIdentifier("text-detail-screen")
                     } label: {
                         Text("Open detail")
                     }
-                        .accessibilityIdentifier("navigationlink-open-detail")
+                    .accessibilityIdentifier("navigationlink-open-detail")
                     NavigationLink(value: Route.profile) {
                         Label("Profile", systemImage: "person")
                     }
-                        .accessibilityIdentifier("navigationlink-profile")
+                    .accessibilityIdentifier("navigationlink-profile")
                     switch tab {
                     case .home:
                         Image(systemName: "house")

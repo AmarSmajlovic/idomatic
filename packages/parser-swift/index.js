@@ -346,7 +346,13 @@ export async function processSwift(content, config = {}) {
       if (last) {
         text = `\n${lineIndent(content, last.dot.startIndex)}${modifier}`;
       } else if (/(^|\n)[ \t]*$/.test(content.slice(0, node.startIndex))) {
-        text = `\n${lineIndent(content, node.startIndex)}${unit}${modifier}`;
+        // After a closing brace on its own line, a modifier lines up with it:
+        //   Toggle(isOn: $on) {
+        //       Text("Wi-Fi")
+        //   }
+        //   .accessibilityIdentifier("toggle-wi-fi")
+        const multiline = content.slice(node.startIndex, end.endIndex).includes("\n");
+        text = `\n${lineIndent(content, node.startIndex)}${multiline ? "" : unit}${modifier}`;
       } else {
         // The view shares its line with other code: `{ Text(name) }`.
         text = modifier;
