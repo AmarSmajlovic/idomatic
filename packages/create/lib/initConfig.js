@@ -11,7 +11,11 @@ async function initConfig() {
       message: "Which framework are you using?",
       choices: [
         { title: "React (JS/TSX)", value: "js" },
+        { title: "SolidJS", value: "solid" },
         { title: "HTML / Vue / Angular", value: "html" },
+        { title: "Svelte", value: "svelte" },
+        { title: "Astro", value: "astro" },
+        { title: "Handlebars / Ember", value: "handlebars" },
       ],
     },
   ]);

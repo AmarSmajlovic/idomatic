@@ -121,3 +121,42 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Site footer, shared by the landing page and the docs. */
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding: 2rem 1rem;
+  font-size: 0.95rem;
+  width: 100%;
+}
+
+.site-footer-inner {
+  max-width: 68rem;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+.site-footer-mark {
+  font-weight: 700;
+}
+
+.site-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

@@ -1,0 +1,610 @@
+/*
+ * Landing page. The idea is an element inspector: blue marks what you're
+ * inspecting, red marks what idomatic wrote. Red is used for nothing else.
+ */
+
+.lp {
+  --paper: #eef1f4;
+  --surface: #ffffff;
+  --ink: #16212c;
+  --ink-2: #4a5866;
+  --rule: #cbd3db;
+  --id: #c8102e;
+  --id-bg: #fbe4e8;
+  --inspect: #1f5fd1;
+  --inspect-bg: rgba(31, 95, 209, 0.08);
+
+  --gutter: 1rem;
+  --measure: 38rem;
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--lp-sans), system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.dark .lp {
+  --paper: #121a22;
+  --surface: #1a242e;
+  --ink: #e4e9ee;
+  --ink-2: #9aa8b5;
+  --rule: #2e3b48;
+  --id: #ff7286;
+  --id-bg: rgba(255, 114, 134, 0.14);
+  --inspect: #78a6ff;
+  --inspect-bg: rgba(120, 166, 255, 0.1);
+}
+
+@media (min-width: 640px) {
+  .lp {
+    --gutter: 2rem;
+  }
+}
+
+.lp *:focus-visible {
+  outline: 2px solid var(--inspect);
+  outline-offset: 2px;
+}
+
+.lp p {
+  margin: 0 0 1rem;
+  max-width: var(--measure);
+}
+
+.lp code,
+.lp pre {
+  font-family: var(--lp-mono), ui-monospace, monospace;
+  font-size: 0.88em;
+}
+
+.lp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lp-muted {
+  color: var(--ink-2);
+}
+
+.lp-wrap {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.lp-link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.lp-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Buttons ---------- */
+
+.lp-btn {
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0.75rem 1.1rem;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.lp-btn-primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.lp-btn-primary:hover {
+  background: var(--ink-2);
+}
+
+.lp-btn-quiet {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--rule);
+  font-size: 0.9rem;
+  padding: 0.5rem 0.8rem;
+}
+
+.lp-btn-quiet:hover {
+  border-color: var(--ink-2);
+}
+
+/* ---------- Hero ---------- */
+
+.lp-hero {
+  padding: 4rem 0 4.5rem;
+}
+
+.lp-title {
+  font-size: clamp(2.4rem, 7vw, 4.75rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  max-width: 13ch;
+  margin: 0 0 1.5rem;
+}
+
+.lp-lede {
+  font-size: 1.25rem;
+  color: var(--ink-2);
+}
+
+.lp-lede code {
+  color: var(--ink);
+}
+
+.lp-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin: 2rem 0 3.5rem;
+}
+
+.lp-command {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  max-width: 100%;
+}
+
+.lp-command code {
+  min-width: 0;
+  font-size: 1rem;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+
+.lp-prompt {
+  color: var(--ink-2);
+}
+
+/* ---------- Inspector ---------- */
+
+.lp-inspector {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 900px) {
+  .lp-inspector {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    align-items: start;
+  }
+}
+
+.lp-stage {
+  /* The inspected "app" deliberately uses a different face from the site. */
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 2.75rem clamp(1.25rem, 5vw, 3.5rem) 2.5rem;
+  display: grid;
+  gap: 1.75rem;
+  justify-items: start;
+}
+
+.lp-target {
+  position: relative;
+  border-radius: 3px;
+  outline: 2px dashed transparent;
+  outline-offset: 4px;
+  transition: outline-color 120ms, background-color 120ms;
+}
+
+.lp-target-block {
+  width: min(100%, 22rem);
+}
+
+.lp-target[data-inspected] {
+  outline-color: var(--inspect);
+  background: var(--inspect-bg);
+}
+
+.lp-tag {
+  position: absolute;
+  left: -2px;
+  bottom: calc(100% + 6px);
+  font-family: var(--lp-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  padding: 0 0.35rem;
+  border-radius: 2px;
+  color: var(--id);
+  background: var(--id-bg);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: lp-tag-in 200ms ease-out both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+/* Shares a row with the button, so its tag goes underneath instead. */
+.lp-tag-below {
+  bottom: auto;
+  top: calc(100% + 6px);
+}
+
+@keyframes lp-tag-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.lp-demo-h {
+  font-size: 1.5rem;
+  font-weight: 650;
+  margin: 0;
+}
+
+.lp-demo-input {
+  width: 100%;
+  font: inherit;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.lp-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.75rem 1.5rem;
+  margin-top: 0.25rem;
+}
+
+.lp-demo-btn {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.6rem 1.4rem;
+  border-radius: 4px;
+  border: 0;
+  background: var(--ink);
+  color: var(--surface);
+  cursor: default;
+}
+
+.lp-demo-link {
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.lp-panel {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 1rem 1.25rem 1.25rem;
+  font-size: 1rem;
+}
+
+.lp-panel-title {
+  font-weight: 700;
+  margin: 0 0 0.5rem !important;
+}
+
+.lp-props {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  margin: 0 0 1.25rem;
+}
+
+.lp-props dt,
+.lp-props dd {
+  margin: 0;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.lp-props dt {
+  color: var(--ink-2);
+}
+
+.lp-props dd {
+  overflow-wrap: anywhere;
+}
+
+.lp-id {
+  color: var(--id);
+  background: var(--id-bg);
+  padding: 0.05em 0.3em;
+  border-radius: 2px;
+}
+
+.lp-selector {
+  color: var(--ink);
+}
+
+.lp-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.lp-attr {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+
+.lp-attr select {
+  font: inherit;
+  font-family: var(--lp-mono), ui-monospace, monospace;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 0.35rem 0.5rem;
+}
+
+/* ---------- Sections ---------- */
+
+.lp-section {
+  padding: 4.5rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.lp-h2 {
+  font-size: clamp(1.6rem, 3.5vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin: 0 0 1rem;
+  max-width: 22ch;
+}
+
+.lp-section-lede {
+  color: var(--ink-2);
+  margin-bottom: 2rem !important;
+}
+
+.lp-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+
+@media (min-width: 900px) {
+  .lp-split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 4rem;
+  }
+}
+
+/* Name sources: a real priority order, so it is numbered. */
+
+.lp-sources {
+  list-style: none;
+  counter-reset: src;
+  margin: 0;
+  padding: 0;
+  font-size: 1rem;
+}
+
+.lp-sources li {
+  counter-increment: src;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  grid-template-areas:
+    "n source"
+    "n markup"
+    "n id";
+  gap: 0.2rem 0.75rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.lp-sources li:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.lp-sources li::before {
+  content: counter(src);
+  grid-area: n;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-source {
+  grid-area: source;
+  font-weight: 700;
+}
+
+.lp-source-markup {
+  grid-area: markup;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.lp-sources .lp-id {
+  grid-area: id;
+  justify-self: start;
+}
+
+@media (min-width: 640px) {
+  .lp-sources li {
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      "n source id"
+      "n markup id";
+    align-items: baseline;
+  }
+
+  .lp-sources .lp-id {
+    align-self: center;
+  }
+}
+
+/* Frameworks */
+
+.lp-tabs {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--rule);
+  scrollbar-width: thin;
+}
+
+.lp-tab {
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: -1px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lp-tab:hover {
+  color: var(--ink);
+}
+
+.lp-tab[aria-selected="true"] {
+  color: var(--ink);
+  font-weight: 700;
+  border-bottom-color: var(--ink);
+}
+
+.lp-fw-panel {
+  padding-top: 1.25rem;
+}
+
+.lp-fw-note {
+  color: var(--ink-2);
+  min-height: 3.2em;
+}
+
+.lp-diff {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 900px) {
+  .lp-diff {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.lp-code {
+  margin: 0;
+  min-width: 0;
+}
+
+.lp-code figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.9rem;
+  padding-bottom: 0.4rem;
+}
+
+.lp-code pre,
+.lp-terminal {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 0.8rem;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.lp-added {
+  color: var(--id);
+  background: var(--id-bg);
+  border-radius: 2px;
+}
+
+.lp-terminal {
+  color: var(--ink-2);
+}
+
+.lp-cmd {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* FAQ */
+
+.lp-faq details {
+  border-top: 1px solid var(--rule);
+}
+
+.lp-faq details:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.lp-faq summary {
+  list-style: none;
+  cursor: pointer;
+  font-weight: 700;
+  padding: 1rem 2rem 1rem 0;
+  position: relative;
+}
+
+.lp-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.lp-faq summary::after {
+  content: "+";
+  position: absolute;
+  right: 0.25rem;
+  top: 0.95rem;
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.lp-faq details[open] summary::after {
+  content: "\2212";
+}
+
+.lp-faq details p {
+  color: var(--ink-2);
+  margin-bottom: 1.25rem;
+}
+
+.lp-closing {
+  padding-bottom: 6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-tag {
+    animation: none;
+  }
+
+  .lp-target {
+    transition: none;
+  }
+}

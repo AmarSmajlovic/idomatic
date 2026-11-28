@@ -78,7 +78,7 @@ export default function parseJS(filePath, config, dry = false) {
     visitJSXOpeningElement(path) {
       const value = getStringAttr(path.node.attributes, attributeName);
       if (value) existingIds.push(value);
-      return false;
+      this.traverse(path);
     },
   });
 
@@ -89,7 +89,11 @@ export default function parseJS(filePath, config, dry = false) {
       const opening = path.node;
       const tag = getTagName(opening.name);
 
-      if (tagsToExclude.includes(tag)) return false;
+      if (tagsToExclude.includes(tag)) {
+        // Still visit JSX passed through props, e.g. fallback={<p>...</p>}.
+        this.traverse(path);
+        return;
+      }
 
       const hasId = opening.attributes.some(
         (attr) => attr.name?.name === attributeName
@@ -107,7 +111,7 @@ export default function parseJS(filePath, config, dry = false) {
         changed = true;
       }
 
-      return false;
+      this.traverse(path);
     },
   });
 
