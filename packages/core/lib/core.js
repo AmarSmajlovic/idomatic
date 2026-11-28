@@ -27,6 +27,8 @@ const parserMap = {
   ".gjs": "@idomatic/parser-html",
   ".gts": "@idomatic/parser-html",
   ".mdx": "@idomatic/parser-html",
+  ".pug": "@idomatic/parser-html",
+  ".jade": "@idomatic/parser-html",
 };
 
 export async function processFile(filePath, config, dry = false) {

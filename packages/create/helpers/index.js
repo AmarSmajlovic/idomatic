@@ -84,6 +84,11 @@ const defaultConfigs = {
     excludeTags: ["html", "head", "script"],
     includeExtensions: ["mdx"],
   },
+  pug: {
+    ...base,
+    excludeTags: ["html", "head", "script"],
+    includeExtensions: ["pug"],
+  },
   handlebars: {
     ...base,
     excludeTags: ["html", "head", "script"],

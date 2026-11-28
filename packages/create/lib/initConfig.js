@@ -23,6 +23,7 @@ async function initConfig() {
         { title: "EJS", value: "ejs" },
         { title: "ASP.NET Razor / Blazor", value: "razor" },
         { title: "MDX", value: "mdx" },
+        { title: "Pug", value: "pug" },
       ],
     },
   ]);

@@ -1,6 +1,7 @@
 import { TEMPLATE_REGEX } from "./consts/index.js";
 import { processTemplate, existingIdsIn } from "./utils/index.js";
 import { createIdFactory } from "./idGen.js";
+import { processPug } from "./utils/pug.js";
 import { maskPattern, maskBalanced, composeMasks } from "./utils/mask.js";
 
 /** Handlebars comments: `{{!-- ... --}}` and `{{! ... }}`. */
@@ -146,6 +147,11 @@ export const formats = [
       afterFrontmatter(content, (c) =>
         processTemplate(c, config, { mask: maskMdx })
       ),
+  },
+  {
+    name: "pug",
+    test: (file) => file.endsWith(".pug") || file.endsWith(".jade"),
+    process: (content, config) => processPug(content, config),
   },
   {
     name: "vue",
