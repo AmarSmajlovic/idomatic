@@ -112,6 +112,15 @@ import androidx.compose.ui.platform.testTag
 `);
   });
 
+  it("adds imports to a file that has none", async () => {
+    const src = '@Composable\nfun A() {\n    Text("Hi")\n}\n';
+    expect(await processKotlin(src, config)).toBe(
+      'import androidx.compose.ui.Modifier\nimport androidx.compose.ui.platform.testTag\n\n@Composable\nfun A() {\n    Text("Hi", modifier = Modifier.testTag("text-hi"))\n}\n'
+    );
+    const withPackage = await processKotlin("package a\n\n" + src, config);
+    expect(withPackage).toMatch(/^package a\n\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.platform.testTag\n\n@Composable/);
+  });
+
   it("only adds the testTag import when Modifier is already used", async () => {
     const out = await processKotlin(
       screen('Text("Hi", modifier = Modifier.padding(4.dp))', "import androidx.compose.ui.Modifier\n"),

@@ -239,9 +239,12 @@ function addImports(content, needed) {
       : imports.length
         ? imports[imports.length - 1].i + 1
         : lines.findIndex((l) => /^package\s/.test(l)) + 1;
+    // The first import gets a blank line after the package line, and one
+    // before the code that follows.
     const blank = !imports.length && at > 0 ? [""] : [];
-    lines.splice(at, 0, ...blank, `import ${path}`);
-    for (const l of imports) if (l.i >= at) l.i += 1 + blank.length;
+    const gap = !imports.length && lines[at] !== "" ? [""] : [];
+    lines.splice(at, 0, ...blank, `import ${path}`, ...gap);
+    for (const l of imports) if (l.i >= at) l.i += 1 + blank.length + gap.length;
     imports.push({ line: `import ${path}`, i: at + blank.length, path });
     imports.sort((a, b) => a.i - b.i);
   }
