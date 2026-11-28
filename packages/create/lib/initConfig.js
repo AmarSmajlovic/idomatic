@@ -14,6 +14,7 @@ async function initConfig() {
         { title: "React Native", value: "react-native" },
         { title: "SolidJS", value: "solid" },
         { title: "SwiftUI (iOS / macOS)", value: "swiftui" },
+        { title: "Flutter", value: "flutter" },
         { title: "Lit / Web Components", value: "lit" },
         { title: "Angular", value: "angular" },
         { title: "HTML / Vue", value: "html" },

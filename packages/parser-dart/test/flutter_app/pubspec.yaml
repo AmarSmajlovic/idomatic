@@ -1,0 +1,12 @@
+# A tiny Flutter app for the parser tests: lib/ gets the parser's output and
+# test/ checks that every key finds exactly one widget.
+name: verify_app
+publish_to: none
+environment:
+  sdk: ^3.0.0
+dependencies:
+  flutter:
+    sdk: flutter
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
