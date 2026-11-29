@@ -123,18 +123,47 @@ const defaultConfigs = {
     includeExtensions: ["swift"],
     excludeFiles: ["node_modules", "Pods", "Carthage", ".build", "DerivedData"],
   },
+  flutter: {
+    ...base,
+    // Written as key: const Key('…'); attributeName is not used.
+    attributeName: "key",
+    // Widgets to skip (e.g. "Text"), and your own widgets to key as well.
+    excludeTags: [],
+    includeTags: [],
+    includeExtensions: ["dart"],
+    // Tests, build output and the platform folders hold no app widgets.
+    excludeFiles: [
+      "node_modules", "build", ".dart_tool", "test", "integration_test",
+      "android", "ios", "macos", "linux", "windows", "web",
+    ],
+  },
+  compose: {
+    ...base,
+    // Written as Modifier.testTag("…"); attributeName is not used.
+    attributeName: "testTag",
+    // Composables to skip (e.g. "Text"), and your own composables to tag as well.
+    excludeTags: [],
+    includeTags: [],
+    includeExtensions: ["kt"],
+    excludeFiles: ["node_modules", "**/build", "**/.gradle", ".idea"],
+  },
 };
 
-const JS_FRAMEWORKS = new Set(["js", "solid", "lit", "react-native"]);
+const HTML = "@idomatic/parser-html";
+const JS = "@idomatic/parser-js";
+
+const PARSERS = {
+  js: [JS],
+  solid: [JS],
+  lit: [JS],
+  "react-native": [JS],
+  angular: [HTML, JS],
+  swiftui: ["@idomatic/parser-swift"],
+  flutter: ["@idomatic/parser-dart"],
+  compose: ["@idomatic/parser-kotlin"],
+};
 
 /** The parser package(s) a framework needs. */
-export const parsersFor = (framework) =>
-  framework === "swiftui"
-    ? ["@idomatic/parser-swift"]
-    : framework === "angular"
-    ? ["@idomatic/parser-html", "@idomatic/parser-js"]
-    : JS_FRAMEWORKS.has(framework)
-      ? ["@idomatic/parser-js"]
-      : ["@idomatic/parser-html"];
+export const parsersFor = (framework) => PARSERS[framework] ?? [HTML];
 
 export default defaultConfigs;

@@ -1,0 +1,51 @@
+{
+  "name": "@idomatic/parser-dart",
+  "version": "1.0.0",
+  "description": "Flutter parser for idomatic: adds key: const Key(...) to widgets for widget and integration tests",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AmarSmajlovic/idomatic.git",
+    "directory": "packages/parser-dart"
+  },
+  "homepage": "https://www.idomatic.dev",
+  "bugs": {
+    "url": "https://github.com/AmarSmajlovic/idomatic/issues"
+  },
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "idGen.js",
+    "grammar"
+  ],
+  "exports": {
+    ".": {
+      "import": "./index.js",
+      "require": "./index.js"
+    }
+  },
+  "keywords": [
+    "idomatic",
+    "parser",
+    "dart",
+    "flutter",
+    "widget-test",
+    "integration-test",
+    "find.byKey",
+    "test-automation"
+  ],
+  "author": "Amar Smajlovic",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "web-tree-sitter": "0.25.10"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.8"
+  }
+}

@@ -68,7 +68,7 @@ export const metadata: Metadata = {
 
 const banner = (
   <Banner dismissible={false}>
-    idomatic 1.6 adds SwiftUI: accessibility identifiers for XCUITest.{" "}
+    idomatic 1.6 adds SwiftUI, Flutter and Jetpack Compose.{" "}
     <a href="/changelog" style={{ textDecoration: "underline" }}>
       See what changed
     </a>

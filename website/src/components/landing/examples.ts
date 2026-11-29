@@ -190,6 +190,39 @@ export const examples: Example[] = [
     "after": "struct LoginView: View {\n    @State private var email = \"\"\n    @State private var remember = false\n\n    var body: some View {\n        VStack(spacing: 16) {\n            TextField(\"Email\", text: $email)\n                .textContentType(.emailAddress)\n                .accessibilityIdentifier(\"textfield-email\")\n            Button(\"Log in\") { signIn() }\n                .buttonStyle(.borderedProminent)\n                .accessibilityIdentifier(\"button-log-in\")\n            Toggle(isOn: $remember) {\n                Text(\"Remember me\")\n            }\n            .accessibilityIdentifier(\"toggle-remember-me\")\n        }\n    }\n}"
   },
   {
+    "key": "flutter",
+    "tool": "flutter_test",
+    "test": "await tester.tap(find.byKey(const Key('elevatedbutton-log-in')));",
+    "group": "Native apps",
+    "label": "Flutter",
+    "files": [
+      ".dart"
+    ],
+    "preset": "Flutter",
+    "attr": "key",
+    "note": "Widgets in build methods get a Key. Widgets that one line repeats (for, .map, itemBuilder) are skipped, so Flutter never sees duplicate keys.",
+    "file": "login_page.dart",
+    "before": "@override\nWidget build(BuildContext context) {\n  return Column(\n    children: [\n      TextField(\n        controller: _email,\n        decoration: const InputDecoration(labelText: 'Email'),\n      ),\n      ElevatedButton(\n        onPressed: _login,\n        child: const Text('Log in'),\n      ),\n      for (final tip in tips) Text(tip),\n    ],\n  );\n}",
+    "after": "@override\nWidget build(BuildContext context) {\n  return Column(\n    children: [\n      TextField(\n        key: const Key('textfield-email'),\n        controller: _email,\n        decoration: const InputDecoration(labelText: 'Email'),\n      ),\n      ElevatedButton(\n        key: const Key('elevatedbutton-log-in'),\n        onPressed: _login,\n        child: const Text('Log in'),\n      ),\n      for (final tip in tips) Text(tip),\n    ],\n  );\n}"
+  },
+  {
+    "key": "compose",
+    "tool": "Compose UI test",
+    "test": "composeTestRule.onNodeWithTag(\"button-log-in\").performClick()",
+    "group": "Native apps",
+    "label": "Jetpack Compose",
+    "also": "Compose Multiplatform",
+    "files": [
+      ".kt"
+    ],
+    "preset": "Jetpack Compose (Android / Multiplatform)",
+    "attr": "testTag",
+    "note": "Controls get Modifier.testTag. An existing modifier is extended, and the imports are added if missing. Previews are skipped.",
+    "file": "LoginScreen.kt",
+    "before": "@Composable\nfun LoginScreen(onLogin: () -> Unit) {\n    var email by remember { mutableStateOf(\"\") }\n    Column {\n        TextField(\n            value = email,\n            onValueChange = { email = it },\n            label = { Text(\"Email\") },\n        )\n        Button(onClick = onLogin, modifier = Modifier.fillMaxWidth()) {\n            Text(\"Log in\")\n        }\n    }\n}",
+    "after": "import androidx.compose.ui.Modifier\nimport androidx.compose.ui.platform.testTag\n\n@Composable\nfun LoginScreen(onLogin: () -> Unit) {\n    var email by remember { mutableStateOf(\"\") }\n    Column {\n        TextField(\n            value = email,\n            onValueChange = { email = it },\n            label = { Text(\"Email\") },\n            modifier = Modifier.testTag(\"textfield-email\"),\n        )\n        Button(onClick = onLogin, modifier = Modifier.fillMaxWidth().testTag(\"button-log-in\")) {\n            Text(\"Log in\")\n        }\n    }\n}"
+  },
+  {
     "key": "blade",
     "tool": "Laravel Dusk",
     "test": "$browser->type(\"#input-email\", \"a@b.co\");",

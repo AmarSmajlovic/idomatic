@@ -6,7 +6,7 @@ toc: true
 
 # idomatic
 
-idomatic is a CLI tool that automatically injects `id` attributes into your components and templates: React, React Native, SwiftUI, SolidJS, Vue, Svelte, Astro, Angular, Lit, Ember, Blade, Twig, Django/Jinja, ERB, Razor, Handlebars, Pug, PHP, MDX and plain HTML.
+idomatic is a CLI tool that automatically injects `id` attributes into your components and templates: React, React Native, SwiftUI, Flutter, Jetpack Compose, SolidJS, Vue, Svelte, Astro, Angular, Lit, Ember, Blade, Twig, Django/Jinja, ERB, Razor, Handlebars, Pug, PHP, MDX and plain HTML.
 
 It helps ensure better testability, maintainability, and traceability in your codebase by adding stable, unique `id` attributes where they're missing.
 
@@ -29,7 +29,7 @@ idomatic automatically scans your codebase and adds `id` attributes to elements 
 
 - **Non-destructive** - Only adds IDs where missing, never modifies existing ones
 - **Configurable** - Customize prefix, attribute name, excluded tags, and more
-- **Framework-agnostic** - Works with component frameworks, server templates (Blade, Twig, Django, Rails, Razor), SwiftUI and MDX. See [Framework Guides](#framework-guides).
+- **Framework-agnostic** - Works with component frameworks, server templates (Blade, Twig, Django, Rails, Razor), SwiftUI, Flutter, Jetpack Compose and MDX. See [Framework Guides](#framework-guides).
 
 ---
 
@@ -143,7 +143,7 @@ idomatic uses a `.idomatic.config.json` config file to customize how and where I
 | `includeExtensions` | `string[]` | `["js", "jsx", "ts", "tsx"]` | File extensions to scan |
 | `excludeFiles` | `string[]` | `["node_modules"]` | Directories or files to ignore (supports glob patterns) |
 | `excludeTags` | `string[]` | `["html", "head"]` | HTML tags that should be skipped (in SwiftUI, view names such as `"Text"`) |
-| `includeTags` | `string[]` | `[]` | SwiftUI only: your own views to tag as well as the built-in controls |
+| `includeTags` | `string[]` | `[]` | SwiftUI, Flutter and Compose: your own views, widgets or composables to tag as well as the built-in controls |
 
 ---
 
@@ -218,6 +218,8 @@ idomatic uses a `.idomatic.config.json` config file to customize how and where I
 | React, Preact, Next.js | `.jsx` `.tsx` `.js` `.ts` | React (JS/TSX) |
 | React Native | `.jsx` `.tsx` | React Native (writes `testID`) |
 | SwiftUI | `.swift` | SwiftUI (writes `.accessibilityIdentifier`) |
+| Flutter | `.dart` | Flutter (writes `key: const Key(…)`) |
+| Jetpack Compose | `.kt` | Jetpack Compose (writes `Modifier.testTag`) |
 | SolidJS | `.jsx` `.tsx` | SolidJS |
 | Vue | `.vue` | HTML / Vue |
 | Svelte | `.svelte` | Svelte |
@@ -236,7 +238,7 @@ idomatic uses a `.idomatic.config.json` config file to customize how and where I
 | MDX | `.mdx` | MDX |
 | HTML | `.html` `.htm` | HTML / Vue |
 
-Not supported yet: Jetpack Compose and Flutter. idomatic only sees what is written in your files, so markup that a helper or component library builds at runtime needs its ids added by hand.
+idomatic only sees what is written in your files, so markup that a helper or component library builds at runtime needs its ids added by hand.
 
 ### React / JSX / TSX
 
@@ -425,6 +427,39 @@ Button("Log in") {
 - **Not tagged:** containers such as `VStack`, `List` and `Form`. SwiftUI passes a container's identifier to every child, and tests could no longer tell them apart. Views inside a control's label are skipped too, because SwiftUI merges them into the control. A Menu's items and a NavigationLink's destination are tagged.
 - **Names** come from `.accessibilityLabel("…")`, then the title (`Button("Log in")`), a label closure, the system image, or the bound state: `TextField("", text: $email)` becomes `textfield-email`.
 - **Left alone:** `#Preview` and `PreviewProvider`, anything that already has an identifier, and places where a modifier would change the type and break the build, such as `Text("a") + Text("b")` or a function that returns `Text`. Code the Swift grammar can't read yet, such as typed `throws(MyError)`, is skipped.
+
+### Flutter
+
+Choose **Flutter** in setup. It installs `@idomatic/parser-dart`, which gives widgets in `build` methods a key, so widget and integration tests find them with `find.byKey(const Key('elevatedbutton-log-in'))`.
+
+```dart
+ElevatedButton(
+  key: const Key('elevatedbutton-log-in'),
+  onPressed: _login,
+  child: const Text('Log in'),
+),
+```
+
+- **Tagged:** Material and Cupertino controls such as `ElevatedButton`, `TextButton`, `IconButton`, `TextField`, `TextFormField`, `Checkbox`, `Switch`, `Slider`, `ListTile`, `Text`, `Icon`, `Image`, `InkWell` and `CupertinoButton`. Add your own widgets with `includeTags`; they must accept a `key`.
+- **Never duplicated:** two siblings with the same key make Flutter throw "Duplicate keys found". So widgets that one line repeats (`for` elements, `.map(...)`, `List.generate`, `itemBuilder:`) are skipped, and only widgets in `build` are keyed, not in helper methods that could be called twice.
+- **Not keyed separately:** a control's label (`child:`, `title:`, `icon:`). The control has the key.
+- **Names** come from `semanticLabel` or `tooltip`, then the text, `labelText`/`hintText`, a label widget, the icon (`Icons.delete_outline`), the asset name or the controller (`_emailController` becomes `email`).
+- `key` goes first among the named arguments so `child` stays last, and inside a `const` expression the `const` isn't repeated. Generated files (`*.g.dart`, `*.freezed.dart`) and `test/` are skipped. Generic widgets such as `DropdownButton<String>(…)` aren't keyed yet.
+
+### Jetpack Compose
+
+Choose **Jetpack Compose** in setup. It installs `@idomatic/parser-kotlin`, which gives composables a `Modifier.testTag`, so Compose UI tests find them with `onNodeWithTag("button-log-in")`. It works the same in Compose Multiplatform.
+
+```kotlin
+Button(onClick = onLogin, modifier = Modifier.fillMaxWidth().testTag("button-log-in")) {
+    Text("Log in")
+}
+```
+
+- **Tagged:** controls in `@Composable` functions, such as `Button`, `TextButton`, `IconButton`, `FloatingActionButton`, `TextField`, `OutlinedTextField`, `Checkbox`, `Switch`, `Slider`, `Text`, `Icon`, `Image`, `ListItem` and `NavigationBarItem`. Add your own composables with `includeTags`; they need a `modifier` parameter.
+- **Modifiers:** an existing `modifier = …` gets `.testTag("…")` at the end. Without one, `modifier = Modifier.testTag("…")` is added. The `Modifier` and `testTag` imports are added when missing.
+- **Not tagged separately:** a control's content (`Button { Text("Log in") }`, `label = { … }`); Compose merges it into the control. Previews are skipped.
+- **Names** come from `contentDescription`, then the text, `label`/`placeholder`, the content, the icon (`Icons.Filled.Delete`), the drawable or the bound state (`value = email`).
 
 ### Lit / Web Components
 
